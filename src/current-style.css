@@ -9,3 +9,5 @@
 .primary.login-button:active{box-shadow:inset 0 2px 6px #02061855}
 .modal form>.primary,.auth-tabs button{font-weight:500}
 @media(prefers-reduced-motion:reduce){.primary.login-button{transition:none}}
+
+.button-label{display:inline-flex;align-items:center;justify-content:center;gap:8px;vertical-align:middle}.button-label .nav-icon{stroke-width:1.6}.tabs button{min-height:44px;font-weight:500}.tabs button:focus-visible,.listbar button:focus-visible{outline:2px solid #b9d8ff;outline-offset:3px}.listbar button{font-weight:500}
