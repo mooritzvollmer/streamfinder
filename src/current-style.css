@@ -144,6 +144,13 @@
 .list-dialog .dialog-close { font-size: 1.5rem; border-color: transparent; background: transparent; line-height: 1; }
 .dialog-choices { display: grid; gap: 6px; margin: 12px 0; }
 .dialog-choice { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #90c5ff26; border-radius: 10px; overflow-wrap: anywhere; }
+@media (hover: hover) {
+  .dialog-choice[aria-pressed=false]:hover,
+  .dialog-choice:has(input:enabled:not(:checked)):hover {
+    background: rgb(236 72 153 / 10%);
+    border-color: rgb(236 72 153 / 18%);
+  }
+}
 .dialog-choice:has(:checked) { border-color: #b6acf769; background: #282640; }
 .dialog-choice[aria-pressed=true] {
   background: rgb(236 72 153 / 22%);
