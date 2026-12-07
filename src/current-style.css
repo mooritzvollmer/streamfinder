@@ -146,7 +146,25 @@
 .dialog-choice { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #90c5ff26; border-radius: 10px; overflow-wrap: anywhere; }
 .dialog-choice:has(:checked), .dialog-choice[aria-pressed=true] { border-color: #b6acf769; background: #282640; }
 .dialog-choice input { width: 18px; height: 18px; flex: none; accent-color: #bcb2f5; }
-.dialog-choice small { margin-left: auto; color: #a7b5ca; }
+.dialog-choice-name { min-width: 0; text-align: start; }
+.dialog-choice small { color: #a7b5ca; }
+.dialog-list-count {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  margin-inline-start: auto;
+  min-width: 26px;
+  height: 26px;
+  padding-inline: 5px;
+  border: 1px solid #e997bf60;
+  border-radius: 999px;
+  background: #522b42;
+  color: #ffd5e9;
+  font-size: .75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
 .list-dialog .dialog-new { width: 100%; text-align: left; }
 .list-name-label { display: grid; gap: 8px; margin-block: 16px; }
 .list-name-label input { min-width: 0; border-radius: 9px; border: 1px solid #586781; padding: 10px; color: #fff; background: #090f20; }

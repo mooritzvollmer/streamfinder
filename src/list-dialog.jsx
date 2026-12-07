@@ -127,13 +127,18 @@ export function createListControls(React, api, Notice) {
           {data && <div className="dialog-choices">
             {[...data.lists].sort((a,b) => Number(b.id === data.default_list_id) - Number(a.id === data.default_list_id)).map(list => {
               const label = list.id === data.default_list_id ? "Allgemeine Watchlist" : list.name;
+              const count = <span className="dialog-list-count" role="img" aria-label={list.item_count + " Titel"}>{list.item_count}</span>;
               if (mode === "browse") return <button key={list.id} type="button" className="dialog-choice" aria-pressed={activeId === list.id}
-                onClick={() => { onClose(); onBrowse(list.id); }}>{label}{activeId === list.id && " ✓"}</button>;
+                onClick={() => { onClose(); onBrowse(list.id); }}>
+                <span className="dialog-choice-name">{label}{activeId === list.id && <span aria-hidden="true"> ✓</span>}</span>
+                {count}
+              </button>;
               const alreadySaved = data.saved_ids.includes(list.id);
               return <label key={list.id} className="dialog-choice">
                 <input type="checkbox" checked={alreadySaved || selected.includes(list.id)} disabled={saving || alreadySaved}
                   onChange={event => setSelected(event.target.checked ? [...selected, list.id] : selected.filter(id => id !== list.id))}/>
-                <span>{label}</span>{alreadySaved && <small>Gespeichert</small>}
+                <span className="dialog-choice-name">{label}</span>{alreadySaved && <small>Gespeichert</small>}
+                {count}
               </label>;
             })}
           </div>}
