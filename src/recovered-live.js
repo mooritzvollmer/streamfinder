@@ -7555,7 +7555,7 @@ function PreviewCard({ item, lists, signedIn, saved, watchlist, onOpen, onAdd, o
           signedIn && S.jsx(MVListAssignment, { item, lists, onAdd }),
           !signedIn && !watchlist && action(saved ? "Gespeichert" : "Zur Watchlist", saved ? S.jsx(zy, { checked: true }) : S.jsx(Ty, {}), () => onAdd(), { disabled: saved }),
           watchlist && action(item.watched ? "Angesehen" : "Als gesehen", S.jsx(zy, { checked: item.watched }), onWatched, { "aria-pressed": Boolean(item.watched) }),
-          watchlist && action("Entfernen", S.jsx(Ey, {}), onRemove)
+          watchlist && action("Entfernen", S.jsx(Ey, {}), onRemove, { className: "preview-action preview-remove" })
         ] })
       ] })
     ] });
