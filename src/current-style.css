@@ -113,11 +113,26 @@
   background: linear-gradient(115deg, #513963, #34496d);
   color: #fcf6ff;
 }
-.preview-action[aria-pressed], .preview-remove {
-  border-color: #9cacc133; background: #ffffff07; color: #c3cedd;
+.preview-secondary {
+  display: flex;
+  flex: 0 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  margin-top: 2px;
+  padding-top: 4px;
+  border-top: 1px solid #90a1b922;
 }
-.preview-action[aria-pressed="true"] { border-color: #86efac52; color: #c6f4d8; }
-.preview-remove:hover { color: #fecaca; }
+.preview-secondary .preview-action {
+  padding-inline: 5px;
+  border-color: transparent;
+  background: transparent;
+  color: #aab8ca;
+  font-size: .75rem;
+}
+.preview-secondary .preview-action[aria-pressed="true"] { color: #b6e5c7; }
+.preview-secondary .preview-action:hover { background: #ffffff08; color: #e2e8f0; }
+.preview-secondary .preview-remove:hover { color: #fecaca; }
 .preview-action:hover { border-color: #90c5ff80; }
 .preview-action:focus-visible { outline: 2px solid #b9d8ff; outline-offset: 2px; }
 .preview-action:disabled { opacity: .7; }

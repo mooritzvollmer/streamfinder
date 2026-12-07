@@ -7550,8 +7550,10 @@ function PreviewCard({ item, onChooseLists, signedIn, saved, watchlist, onOpen, 
           S.jsx("a", { className: "preview-action preview-details", href, onClick: openDetails, "aria-label": "Details zu " + item.title, children: S.jsx(MVButtonLabel, { icon: "details", children: "Details" }) }),
           signedIn && S.jsx(ListTrigger, { onClick: onChooseLists, label: "Listen für " + item.title + " auswählen" }),
           !signedIn && !watchlist && action(saved ? "Gespeichert" : "Zur Watchlist", saved ? S.jsx(zy, { checked: true }) : S.jsx(Ty, {}), () => onAdd(), { disabled: saved }),
-          watchlist && action(item.watched ? "Angesehen" : "Als gesehen", S.jsx(zy, { checked: item.watched }), onWatched, { "aria-pressed": Boolean(item.watched) }),
-          watchlist && action("Entfernen", S.jsx(Ey, {}), onRemove, { className: "preview-action preview-remove" })
+          watchlist && S.jsxs("div", { className: "preview-secondary", children: [
+            action(item.watched ? "Angesehen" : "Als gesehen", S.jsx(zy, { checked: item.watched }), onWatched, { "aria-pressed": Boolean(item.watched) }),
+            action("Entfernen", S.jsx(Ey, {}), onRemove, { className: "preview-action preview-remove" })
+          ] })
         ] })
       ] })
     ] });
