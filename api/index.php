@@ -266,7 +266,11 @@ if ($action === 'lists' && $method === 'GET') {
         $saved_ids = array_map('intval', statement('SELECT list_id FROM wp_streamfinder_items WHERE user_id=? AND media_id=? AND media_type=?',
             [$user_id,clean_name($_GET['media_id'],32),$_GET['media_type'] === 'tv' ? 'tv' : 'movie'])->fetchAll(PDO::FETCH_COLUMN));
     }
-    respond(['lists' => $lists, 'default_list_id' => ensure_default_list($user_id), 'saved_ids' => $saved_ids]);
+    $title_count = (int) statement(
+        'SELECT COUNT(*) FROM (SELECT DISTINCT media_type, media_id FROM wp_streamfinder_items WHERE user_id=?)',
+        [$user_id]
+    )->fetchColumn();
+    respond(['lists' => $lists, 'default_list_id' => ensure_default_list($user_id), 'saved_ids' => $saved_ids, 'title_count' => $title_count]);
 }
 
 if ($action === 'lists' && $method === 'POST') {
