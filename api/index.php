@@ -159,11 +159,11 @@ function localize_entries(array $entries, string $id_key = 'id'): array {
 // Keep IMDb's typo-tolerant suggestions, then broaden sparse result sets with
 // a significant title word/prefix. Exact-query suggestions always stay first.
 function search_suggestions(string $query): array {
-    $cache_key = 'sf_search_v2_' . md5(mb_strtolower($query));
+    $cache_key = 'sf_search_titles_v3_' . md5(mb_strtolower($query));
     $cached = cache_read($cache_key);
     if (is_array($cached)) return $cached;
     $read = static function(string $term): array {
-        $json = remote_json('https://v3.sg.media-imdb.com/suggestion/x/' . rawurlencode(mb_strtolower($term)) . '.json');
+        $json = remote_json('https://v3.sg.media-imdb.com/suggestion/titles/x/' . rawurlencode(mb_strtolower($term)) . '.json');
         return array_values(array_filter($json['d'] ?? [], static function($entry) {
             return !empty($entry['l']) && preg_match('/^tt\d+$/', (string)($entry['id'] ?? ''));
         }));
