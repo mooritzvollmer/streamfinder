@@ -11,3 +11,6 @@
 @media(prefers-reduced-motion:reduce){.primary.login-button{transition:none}}
 
 .button-label{display:inline-flex;align-items:center;justify-content:center;gap:8px;vertical-align:middle}.button-label .nav-icon{stroke-width:1.6}.tabs button{min-height:44px;font-weight:500}.tabs button:focus-visible,.listbar button:focus-visible{outline:2px solid #b9d8ff;outline-offset:3px}.listbar button{font-weight:500}
+
+/* Offset the font baseline so the digit itself is optically centered. */
+.watchlist-count-value{display:block;line-height:1;transform:translateY(-1px)}
