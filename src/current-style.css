@@ -146,11 +146,10 @@
 .dialog-choice { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #90c5ff26; border-radius: 10px; overflow-wrap: anywhere; }
 .dialog-choice:has(:checked) { border-color: #b6acf769; background: #282640; }
 .dialog-choice[aria-pressed=true] {
-  background: #3f3559;
-  border-color: #ac90d9;
-  box-shadow: inset 3px 0 0 #c6a9f5;
+  background: rgb(236 72 153 / 22%);
+  border-color: transparent;
 }
-.dialog-choice[aria-pressed=true] .dialog-choice-name { color: #e6ddf7; font-weight: 600; }
+.dialog-choice[aria-pressed=true] .dialog-choice-name { color: #ffe0ee; font-weight: 600; }
 .dialog-choice input { width: 18px; height: 18px; flex: none; accent-color: #bcb2f5; }
 .dialog-choice-name { min-width: 0; text-align: start; }
 .dialog-choice small { color: #a7b5ca; }
