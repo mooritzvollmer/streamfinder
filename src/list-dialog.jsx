@@ -130,7 +130,7 @@ export function createListControls(React, api, Notice) {
               const count = <span className="dialog-list-count" role="img" aria-label={list.item_count + " Titel"}>{list.item_count}</span>;
               if (mode === "browse") return <button key={list.id} type="button" className="dialog-choice" aria-pressed={activeId === list.id}
                 onClick={() => { onClose(); onBrowse(list.id); }}>
-                <span className="dialog-choice-name">{label}{activeId === list.id && <span aria-hidden="true"> ✓</span>}</span>
+                <span className="dialog-choice-name">{label}</span>
                 {count}
               </button>;
               const alreadySaved = data.saved_ids.includes(list.id);

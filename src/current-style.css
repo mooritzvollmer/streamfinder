@@ -144,7 +144,9 @@
 .list-dialog .dialog-close { font-size: 1.5rem; border-color: transparent; background: transparent; line-height: 1; }
 .dialog-choices { display: grid; gap: 6px; margin: 12px 0; }
 .dialog-choice { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #90c5ff26; border-radius: 10px; overflow-wrap: anywhere; }
-.dialog-choice:has(:checked), .dialog-choice[aria-pressed=true] { border-color: #b6acf769; background: #282640; }
+.dialog-choice:has(:checked) { border-color: #b6acf769; background: #282640; }
+.dialog-choice[aria-pressed=true] { background: #2b2b45; border-color: #b6a4de66; }
+.dialog-choice[aria-pressed=true] .dialog-choice-name { color: #e6ddf7; font-weight: 600; }
 .dialog-choice input { width: 18px; height: 18px; flex: none; accent-color: #bcb2f5; }
 .dialog-choice-name { min-width: 0; text-align: start; }
 .dialog-choice small { color: #a7b5ca; }
