@@ -159,3 +159,26 @@
 .list-dialog, .list-dialog * { cursor: auto !important; }
 .list-dialog button:not(:disabled), .list-dialog label:has(input[type=checkbox]:enabled), .list-dialog input[type=checkbox]:enabled { cursor: pointer !important; }
 .list-dialog input:not([type=checkbox]) { cursor: text !important; }
+
+.list-tools { position: relative; z-index: 2; margin-top: 16px; padding: 14px; border: 1px solid #90c5ff24; border-radius: 12px; background: #101a2b; container-type: inline-size; }
+.list-tools-caption, .list-tools-row, .list-commands { display: flex; align-items: center; gap: 8px; }
+.list-tools-caption { justify-content: space-between; margin-bottom: 8px; font-size: .8125rem; color: #b7c8df; }
+.list-total { color: #a5b6cd; font-variant-numeric: tabular-nums; }
+.list-tools-row > .list-trigger { flex: 1 1 0; justify-content: flex-start; font-size: .9375rem; }
+.list-commands { flex: none; }
+.list-commands button { border: 1px solid transparent; border-radius: 9px; background: transparent; color: #c5d5ed; font: inherit; font-size: .8125rem; cursor: pointer; }
+.list-tools-row button { min-height: 42px; }
+.list-create { padding-inline: 8px; }
+.list-create > span { margin-right: 3px; font-size: 1.1em; }
+.list-more { position: relative; }
+.list-more-trigger { display: grid; place-items: center; min-width: 42px; }
+.list-commands button:hover, .list-more-trigger[aria-expanded=true] { background: #93aff315; }
+.list-tools button:focus-visible { outline: 2px solid #b9d8ff; outline-offset: 2px; }
+.list-options { position: absolute; top: calc(100% + 4px); right: 0; z-index: 4; width: 148px; padding: 4px; background: #172138; border: 1px solid #90c5ff40; border-radius: 12px; box-shadow: 0 8px 24px #02061880; }
+.list-options button { width: 100%; text-align: left; padding-inline: 12px; }
+.list-options button:last-child { color: #fecaca; }
+@container (max-width: 315px) {
+  .list-tools-row { flex-wrap: wrap; }
+  .list-tools-row > .list-trigger { flex-basis: 100%; }
+  .list-commands { width: 100%; justify-content: space-between; }
+}

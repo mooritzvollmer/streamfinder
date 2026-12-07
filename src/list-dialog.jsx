@@ -9,6 +9,55 @@ export function createListControls(React, api, Notice) {
     </button>;
   }
 
+  function ListToolbar({ list, count, onBrowse, onCreate, onRename, onDelete, canDelete }) {
+    const menu = useRef(null);
+    const trigger = useRef(null);
+    const [expanded, setExpanded] = useState(false);
+    useEffect(() => {
+      if (!expanded) return;
+      function outside(event) {
+        if (!menu.current?.contains(event.target)) setExpanded(false);
+      }
+      function escape(event) {
+        if (event.key === "Escape") {
+          setExpanded(false);
+          trigger.current?.focus();
+        }
+      }
+      document.addEventListener("pointerdown", outside);
+      document.addEventListener("keydown", escape);
+      return () => {
+        document.removeEventListener("pointerdown", outside);
+        document.removeEventListener("keydown", escape);
+      };
+    }, [expanded]);
+    function choose(action) {
+      setExpanded(false);
+      trigger.current?.focus();
+      action();
+    }
+    const name = list?.name === "watchlist" ? "Allgemeine Watchlist" : list?.name;
+    return <section className="list-tools" aria-label="Listenverwaltung">
+      <div className="list-tools-caption"><span>Aktuelle Liste</span>{list && <span className="list-total">{count} Titel</span>}</div>
+      <div className="list-tools-row">
+        <ListTrigger onClick={onBrowse} label={name ? "Liste wechseln: " + name : "Liste auswählen"}>{name || "Liste auswählen"}</ListTrigger>
+        <div className="list-commands">
+          <button type="button" className="list-create" aria-haspopup="dialog" onClick={onCreate}><span aria-hidden="true">+</span> Neue Liste</button>
+          {list && list.name !== "watchlist" && <div ref={menu} className="list-more" onBlur={event => {
+            if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setExpanded(false);
+          }}>
+            <button type="button" ref={trigger} className="list-more-trigger" aria-label="Weitere Listenaktionen" title="Weitere Listenaktionen" aria-expanded={expanded}
+              onClick={() => setExpanded(!expanded)}><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>
+            {expanded && <div className="list-options">
+              <button type="button" onClick={() => choose(onRename)}>Umbenennen</button>
+              <button type="button" disabled={!canDelete} onClick={() => choose(onDelete)}>Löschen</button>
+            </div>}
+          </div>}
+        </div>
+      </div>
+    </section>;
+  }
+
   function ListDialog({ mode, item, activeId, onClose, onSaved, onBrowse }) {
     const dialog = useRef(null);
     const nameInput = useRef(null);
@@ -103,5 +152,5 @@ export function createListControls(React, api, Notice) {
     </dialog>;
   }
 
-  return { ListTrigger, ListDialog };
+  return { ListTrigger, ListDialog, ListToolbar };
 }
