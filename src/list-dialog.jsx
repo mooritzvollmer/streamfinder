@@ -1,0 +1,107 @@
+export function createListControls(React, api, Notice) {
+  const { useEffect, useRef, useState } = React;
+
+  function ListTrigger({ children = "Liste auswählen", onClick, label }) {
+    return <button type="button" className="preview-action list-trigger" onClick={onClick} aria-haspopup="dialog" aria-label={label}>
+      <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg>
+      <span>{children}</span>
+      <svg className="list-chevron nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+    </button>;
+  }
+
+  function ListDialog({ mode, item, activeId, onClose, onSaved, onBrowse }) {
+    const dialog = useRef(null);
+    const nameInput = useRef(null);
+    const [page, setPage] = useState(mode === "create" ? "name" : "pick");
+    const [data, setData] = useState(null);
+    const [selected, setSelected] = useState([]);
+    const [name, setName] = useState("");
+    const [error, setError] = useState("");
+    const [saving, setSaving] = useState(false);
+    const [attempt, retry] = useState(0);
+    const noun = item?.type === "tv" ? "Serie" : "Film";
+
+    useEffect(() => {
+      const element = dialog.current;
+      element.showModal();
+      return () => element.close();
+    }, []);
+    useEffect(() => {
+      if (page === "name") nameInput.current?.focus();
+    }, [page]);
+    useEffect(() => {
+      if (mode === "create") return;
+      const controller = new AbortController();
+      const query = item ? { media_id: item.id, media_type: item.type } : {};
+      api("lists", { query, signal: controller.signal }).then(result => {
+        if (!controller.signal.aborted) setData(result);
+      }).catch(e => { if (!controller.signal.aborted) setError(e.message); });
+      return () => controller.abort();
+    }, [item, mode, attempt]);
+
+    async function save(event) {
+      event.preventDefault();
+      if (saving) return;
+      setSaving(true);
+      setError("");
+      let result;
+      try {
+        if (item) {
+          result = await api("assignment", { method: "POST", body: {
+            list_ids: selected, new_name: page === "name" ? name.trim() : null,
+            media_id: item.id, media_type: item.type, title: item.title,
+            year: item.year, poster: item.poster, overview: item.overview
+          } });
+        } else {
+          const { list } = await api("lists", { method: "POST", body: { name: name.trim() } });
+          result = { created_id: list.id };
+        }
+      } catch (e) {
+        setError(e.message); setSaving(false); return;
+      }
+      onClose();
+      onSaved(result);
+    }
+
+    return <dialog ref={dialog} className="list-dialog" aria-labelledby="list-dialog-title"
+      onCancel={event => { event.preventDefault(); if (!saving) onClose(); }}>
+      <div className="list-dialog-heading">
+        <h2 id="list-dialog-title">{page === "name" ? "Neue Liste" : "Liste auswählen"}</h2>
+        <button type="button" className="dialog-close" aria-label="Schließen" disabled={saving} onClick={onClose}>×</button>
+      </div>
+      {item && <p className="dialog-item-title">{item.title}</p>}
+      <form onSubmit={save}>
+        {page === "name" ? <label className="list-name-label">Listenname
+          <input ref={nameInput} value={name} onChange={event => setName(event.target.value)} maxLength={80} required disabled={saving}/>
+        </label> : <>
+          {!data && !error && <p role="status">Listen werden geladen …</p>}
+          {data && <div className="dialog-choices">
+            {[...data.lists].sort((a,b) => Number(b.id === data.default_list_id) - Number(a.id === data.default_list_id)).map(list => {
+              const label = list.id === data.default_list_id ? "Allgemeine Watchlist" : list.name;
+              if (mode === "browse") return <button key={list.id} type="button" className="dialog-choice" aria-pressed={activeId === list.id}
+                onClick={() => { onClose(); onBrowse(list.id); }}>{label}{activeId === list.id && " ✓"}</button>;
+              const alreadySaved = data.saved_ids.includes(list.id);
+              return <label key={list.id} className="dialog-choice">
+                <input type="checkbox" checked={alreadySaved || selected.includes(list.id)} disabled={saving || alreadySaved}
+                  onChange={event => setSelected(event.target.checked ? [...selected, list.id] : selected.filter(id => id !== list.id))}/>
+                <span>{label}</span>{alreadySaved && <small>Gespeichert</small>}
+              </label>;
+            })}
+          </div>}
+          {data && <button className="dialog-new" type="button" disabled={saving} onClick={() => { setError(""); setPage("name"); }}>+ Neue Liste</button>}
+        </>}
+        {error && <Notice error>{error}</Notice>}
+        {!data && error && page === "pick" && <button type="button" onClick={() => { setError(""); retry(attempt + 1); }}>Erneut versuchen</button>}
+        <div className="dialog-footer">
+          {page === "name" && mode !== "create" && <button type="button" disabled={saving} onClick={() => { setError(""); setPage("pick"); }}>Zurück</button>}
+          {(page === "name" || mode === "assign") && <button className="dialog-submit" type="submit"
+            disabled={saving || (page === "name" ? !name.trim() : !selected.length)}>
+            {saving ? "Wird gespeichert …" : page === "name" ? (item ? "Liste speichern und " + noun + " hinzufügen" : "Liste speichern") : noun + " hinzufügen"}
+          </button>}
+        </div>
+      </form>
+    </dialog>;
+  }
+
+  return { ListTrigger, ListDialog };
+}

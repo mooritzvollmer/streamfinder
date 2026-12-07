@@ -194,6 +194,24 @@ $action = isset($_GET['action']) ? (string) $_GET['action'] : 'session';
 $method = isset($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : 'GET';
 if (!in_array($method, ['GET', 'HEAD'], true)) require_csrf();
 
+function validated_list_name($value): string {
+    $name = clean_name($value);
+    if (mb_strtolower($name) === 'watchlist') respond(['error'=>'Die Standardliste watchlist besteht bereits.'], 409);
+    if ($name === '') respond(['error' => 'Bitte einen Listennamen angeben.'], 422);
+    return $name;
+}
+
+function save_list_item(int $user_id, int $list_id, array $input): void {
+    $media_id = clean_name($input['media_id'] ?? '', 32); $type = ($input['media_type'] ?? '') === 'tv' ? 'tv' : 'movie'; $title = clean_name($input['title'] ?? '', 255);
+    if (!$media_id || !$title) respond(['error' => 'Titel ist unvollständig.'], 422);
+    $poster = (string)($input['poster'] ?? '');
+    if (!in_array(parse_url($poster, PHP_URL_SCHEME), ['http','https'], true)) $poster = '';
+    statement('INSERT INTO wp_streamfinder_items(list_id,user_id,media_id,media_type,title,year,poster,overview)
+        VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(list_id,media_id,media_type)
+        DO UPDATE SET title=excluded.title,poster=excluded.poster,overview=excluded.overview',
+        [$list_id,$user_id,$media_id,$type,$title,clean_name($input['year']??'',12),$poster,strip_tags((string)($input['overview']??''))]);
+}
+
 if ($action === 'session') {
     $user = null;
     if (current_user_id()) {
@@ -243,14 +261,18 @@ if ($action === 'lists' && $method === 'GET') {
     ensure_default_list($user_id);
     $lists = statement("SELECT l.id,l.name,l.created_at,COUNT(i.id) item_count FROM wp_streamfinder_lists l LEFT JOIN wp_streamfinder_items i ON i.list_id=l.id WHERE l.user_id=? GROUP BY l.id ORDER BY l.id", [$user_id])->fetchAll();
     foreach ($lists as &$list) { $list['id'] = (int) $list['id']; $list['item_count'] = (int) $list['item_count']; }
-    respond(['lists' => $lists, 'default_list_id' => ensure_default_list($user_id)]);
+    $saved_ids = [];
+    if (isset($_GET['media_id'], $_GET['media_type'])) {
+        $saved_ids = array_map('intval', statement('SELECT list_id FROM wp_streamfinder_items WHERE user_id=? AND media_id=? AND media_type=?',
+            [$user_id,clean_name($_GET['media_id'],32),$_GET['media_type'] === 'tv' ? 'tv' : 'movie'])->fetchAll(PDO::FETCH_COLUMN));
+    }
+    respond(['lists' => $lists, 'default_list_id' => ensure_default_list($user_id), 'saved_ids' => $saved_ids]);
 }
 
 if ($action === 'lists' && $method === 'POST') {
     $user_id = require_user();
-    $name = clean_name(body()['name'] ?? '');
-    if (mb_strtolower($name) === 'watchlist') respond(['error'=>'Die Standardliste watchlist besteht bereits.'], 409);
-    if ($name === '') respond(['error' => 'Bitte einen Listennamen angeben.'], 422);
+    $name = validated_list_name(body()['name'] ?? '');
+    if (statement('SELECT id FROM wp_streamfinder_lists WHERE user_id=? AND name=?', [$user_id,$name])->fetchColumn()) respond(['error'=>'Eine Liste mit diesem Namen gibt es bereits.'], 409);
     statement('INSERT INTO wp_streamfinder_lists(user_id,name) VALUES(?,?)', [$user_id,$name]);
     respond(['list' => ['id' => (int) streamfinder_db()->lastInsertId(), 'name' => $name, 'item_count' => 0]], 201);
 }
@@ -285,18 +307,49 @@ if ($action === 'items' && $method === 'GET') {
     respond(['items' => localize_entries($items, 'media_id')]);
 }
 
+if ($action === 'assignment' && $method === 'POST') {
+    $user_id = require_user();
+    $input = body();
+    $raw_ids = $input['list_ids'] ?? [];
+    if (!is_array($raw_ids)) respond(['error'=>'Ungültige Listenauswahl.'], 422);
+    foreach ($raw_ids as $id) {
+        if (!is_int($id) || $id < 1) respond(['error'=>'Ungültige Listenauswahl.'], 422);
+    }
+    $ids = array_unique($raw_ids);
+    $create = isset($input['new_name']);
+    if (!$create && !$ids) respond(['error'=>'Bitte wähle eine Liste aus.'], 422);
+    $name = $create ? validated_list_name($input['new_name']) : '';
+    if (!clean_name($input['media_id'] ?? '',32) || !clean_name($input['title'] ?? '',255)) {
+        respond(['error'=>'Titel ist unvollständig.'], 422);
+    }
+    $db = streamfinder_db();
+    $db->beginTransaction();
+    foreach ($ids as $id) {
+        if (!owned_list($id, $user_id)) {
+            $db->rollBack();
+            respond(['error'=>'Liste nicht gefunden.'], 404);
+        }
+    }
+    $created = null;
+    if ($create) {
+        if (statement('SELECT id FROM wp_streamfinder_lists WHERE user_id=? AND name=?', [$user_id,$name])->fetchColumn()) {
+            $db->rollBack();
+            respond(['error'=>'Eine Liste mit diesem Namen gibt es bereits.'], 409);
+        }
+        statement('INSERT INTO wp_streamfinder_lists(user_id,name) VALUES(?,?)', [$user_id,$name]);
+        $created = (int)$db->lastInsertId();
+        $ids[] = $created;
+    }
+    foreach ($ids as $id) save_list_item($user_id, $id, $input);
+    $db->commit();
+    respond(['ok'=>true, 'created_id'=>$created]);
+}
+
 if ($action === 'items' && $method === 'POST') {
     $user_id = require_user(); $input = body(); $list_id = (int) ($input['list_id'] ?? 0);
     if (!$list_id) $list_id = ensure_default_list($user_id);
     if (!owned_list($list_id, $user_id)) respond(['error' => 'Liste nicht gefunden.'], 404);
-    $media_id = clean_name($input['media_id'] ?? '', 32); $type = ($input['media_type'] ?? '') === 'tv' ? 'tv' : 'movie'; $title = clean_name($input['title'] ?? '', 255);
-    if (!$media_id || !$title) respond(['error' => 'Titel ist unvollständig.'], 422);
-    $poster = (string)($input['poster'] ?? '');
-    if (!in_array(parse_url($poster, PHP_URL_SCHEME), ['http','https'], true)) $poster = '';
-    statement('INSERT INTO wp_streamfinder_items(list_id,user_id,media_id,media_type,title,year,poster,overview)
-        VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(list_id,media_id,media_type)
-        DO UPDATE SET title=excluded.title,poster=excluded.poster,overview=excluded.overview',
-        [$list_id,$user_id,$media_id,$type,$title,clean_name($input['year']??'',12),$poster,strip_tags((string)($input['overview']??''))]);
+    save_list_item($user_id, $list_id, $input);
     respond(['ok' => true, 'list_id'=>$list_id]);
 }
 

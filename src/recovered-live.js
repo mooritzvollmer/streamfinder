@@ -1,5 +1,6 @@
 // Current PHP/session-based live application recovered on 2026-11-09.
 import "./current-style.css";
+import { createListControls } from "./list-dialog.jsx";
 (function() {
   const N = document.createElement("link").relList;
   if (N && N.supports && N.supports("modulepreload")) return;
@@ -7385,6 +7386,7 @@ function SearchField({ value, onChange, canClear }) {
   ] });
 }
 function yy() {
+  const [dialog, setDialog] = P.useState(null);
   const [searchPhase, setSearchPhase] = P.useState("idle");
   const T = new URLSearchParams(location.search), [N, H] = P.useState(T.get("q") || ""), [o, R] = P.useState(T.get("tab") || "search"), [Y, el] = P.useState(T.get("filter") || "all"), [yl, U] = P.useState([]), [A, K] = P.useState(Mo), [C, cl] = P.useState([]), [J, bl] = P.useState(null), [il, Pl] = P.useState(null), [Xl, lt] = P.useState(false), [notice, setNotice] = P.useState(null), [mt, xl] = P.useState(false);
   P.useEffect(() => {
@@ -7460,19 +7462,8 @@ function yy() {
     const _ = new URLSearchParams();
     N && _.set("q", N), o !== "search" && _.set("tab", o), Y !== "all" && _.set("filter", Y), history.replaceState(history.state || {}, "", `/${_.size ? `?${_}` : ""}`);
   }, [N, o, Y]);
-  async function vt(_, targetList) {
-    const f = { ..._, watched: false };
-    if (!il) {
-      K((g) => g.some((O) => It(O) === It(_)) ? g : [f, ...g]);
-      return;
-    }
-    try {
-      await Il("items", { method: "POST", body: { list_id: targetList || 0, media_id: _.id, media_type: _.type, title: _.title, year: _.year, poster: _.poster, overview: _.overview } }), await Rl(J), await Q(J);
-      setNotice({ text: `In „${C.find((l) => l.id === targetList)?.name || "watchlist"}“ gespeichert.` });
-    } catch (g) {
-      setNotice({ text: g.message, error: true });
-      throw g;
-    }
+  function saveLocal(item) {
+    K(items => items.some(entry => It(entry) === It(item)) ? items : [{ ...item, watched: false }, ...items]);
   }
   async function Pt(_) {
     if (K((f) => f.filter((g) => It(g) !== It(_))), !!il) try {
@@ -7489,13 +7480,14 @@ function yy() {
       setNotice({ text: g.message, error: true });
     }
   }
-  async function Ql() {
-    const _ = prompt("Wie soll die neue Liste heißen?")?.trim();
-    if (_) try {
-      const { list: f } = await Il("lists", { method: "POST", body: { name: _ } });
-      await Q(f.id), R("watchlist");
-    } catch (f) {
-      setNotice({ text: f.message, error: true });
+  async function afterListSave(result) {
+    if (!dialog.item) {
+      await Q(result.created_id);
+      R("watchlist");
+    } else {
+      await Q(J);
+      if (J) await Rl(J);
+      setNotice({ text: "Titel gespeichert." });
     }
   }
   async function xt() {
@@ -7527,9 +7519,9 @@ function yy() {
   const z = il && C.find((_) => _.id === J)?.item_count || A.length, M = (o === "search" ? yl : A).filter((_) => Y === "all" || _.type === Y), G = P.useMemo(() => new Set(A.map(It)), [A]), ul = (_) => {
     history.pushState({ detail: true }, "", `/title?type=${_.type}&id=${_.id}`), dispatchEvent(new PopStateEvent("popstate"));
   };
-  return S.jsxs(No, { children: [S.jsx(vy, { user: il, onLogin: () => xl(true), onLogout: tt }), mt && S.jsx(Sy, { onClose: () => xl(false), onAuthenticated: Pl }), S.jsxs("section", { className: "hero-grid", children: [S.jsxs("div", { className: "intro", children: [S.jsx("p", { className: "eyebrow", children: "Streamen, leihen, kaufen" }), S.jsxs("h1", { children: ["Was willst du ", S.jsx("em", { children: "heute" }), " sehen?"] }), S.jsx("p", { children: il ? `Organisiere Filme und Serien in beliebig vielen benannten Listen. Aktuell geöffnet: ${C.find((_) => _.id === J)?.name || "Watchlist"}.` : "Finde Filme und Serien und speichere deine Watchlist lokal. Mit einem Account kannst du mehrere benannte Listen geräteübergreifend verwalten." })] }), S.jsxs("div", { className: "panel", children: [S.jsxs("div", { className: "tabs", "data-selection": o === "watchlist" ? "watchlist" : "search", children: [S.jsx("button", { className: o === "search" ? "active" : "", "aria-pressed": o === "search", onClick: () => R("search"), children: S.jsx(MVButtonLabel, { icon: "search", children: "Suchen" }) }), S.jsxs("button", { className: o === "watchlist" ? "active" : "", "aria-pressed": o === "watchlist", onClick: () => R("watchlist"), children: [S.jsx(MVButtonLabel, { icon: il ? "lists" : "watchlist", children: il ? "Listen" : "Watchlist" }), S.jsx("b", { children: S.jsx("span", { className: "watchlist-count-value", children: z }) })] })] }), il && S.jsxs("div", { className: "listbar", children: [S.jsx("select", { value: J || "", onChange: (_) => bl(Number(_.target.value)), "aria-label": "Liste auswählen", children: C.map((_) => S.jsxs("option", { value: _.id, children: [_.name, " (", _.item_count, ")"] }, _.id)) }), S.jsx("button", { onClick: Ql, children: S.jsx(MVButtonLabel, { icon: "add", children: "Neue Liste" }) }), S.jsx("button", { onClick: xt, disabled: C.find((l) => l.id === J)?.name === "watchlist", children: S.jsx(MVButtonLabel, { icon: "edit", children: "Umbenennen" }) }), S.jsx("button", { onClick: _t, disabled: C.length < 2 || C.find((l) => l.id === J)?.name === "watchlist", children: S.jsx(MVButtonLabel, { icon: "remove", children: "Löschen" }) })] }), o === "search" && S.jsx(SearchField, { value: N, onChange: H, canClear: Boolean(N.trim()) && searchPhase !== "idle" }), S.jsx("div", { className: "filters", "data-filter": Y, children: [["all", "Alle"], ["movie", "Filme"], ["tv", "Serien"]].map(([_, f]) => S.jsx("button", { className: Y === _ ? "active" : "", "aria-pressed": Y === _, onClick: () => el(_), children: f }, _)) }), notice && S.jsx(StreamfinderNotice, { error: notice.error, children: notice.text }), busy && S.jsx("p", { className: "notice", children: "Lädt …" }), S.jsxs("div", { className: "cards", children: [M.map((_) => S.jsx(PreviewCard, { item: _, lists: C, signedIn: Boolean(il), saved: G.has(It(_)), watchlist: o === "watchlist", onOpen: () => ul(_), onAdd: (id) => vt(_, id), onRemove: () => Pt(_), onWatched: () => yt(_) }, It(_))), !busy && !notice?.error && !M.length && (o === "watchlist" || N.trim()) && S.jsx("p", { className: "notice", children: o === "watchlist" ? "Diese Liste ist leer." : "Keine Treffer gefunden." })] })] })] })] });
+  return S.jsxs(No, { children: [S.jsx(vy, { user: il, onLogin: () => xl(true), onLogout: tt }), dialog && il && S.jsx(ListDialog, { ...dialog, activeId: J, onClose: () => setDialog(null), onSaved: afterListSave, onBrowse: id => { bl(id); R("watchlist"); } }), mt && S.jsx(Sy, { onClose: () => xl(false), onAuthenticated: Pl }), S.jsxs("section", { className: "hero-grid", children: [S.jsxs("div", { className: "intro", children: [S.jsx("p", { className: "eyebrow", children: "Streamen, leihen, kaufen" }), S.jsxs("h1", { children: ["Was willst du ", S.jsx("em", { children: "heute" }), " sehen?"] }), S.jsx("p", { children: il ? `Organisiere Filme und Serien in beliebig vielen benannten Listen. Aktuell geöffnet: ${C.find((_) => _.id === J)?.name || "Watchlist"}.` : "Finde Filme und Serien und speichere deine Watchlist lokal. Mit einem Account kannst du mehrere benannte Listen geräteübergreifend verwalten." })] }), S.jsxs("div", { className: "panel", children: [S.jsxs("div", { className: "tabs", "data-selection": o === "watchlist" ? "watchlist" : "search", children: [S.jsx("button", { className: o === "search" ? "active" : "", "aria-pressed": o === "search", onClick: () => R("search"), children: S.jsx(MVButtonLabel, { icon: "search", children: "Suchen" }) }), S.jsxs("button", { className: o === "watchlist" ? "active" : "", "aria-pressed": o === "watchlist", onClick: () => R("watchlist"), children: [S.jsx(MVButtonLabel, { icon: il ? "lists" : "watchlist", children: il ? "Listen" : "Watchlist" }), S.jsx("b", { children: S.jsx("span", { className: "watchlist-count-value", children: z }) })] })] }), il && S.jsxs("div", { className: "listbar", children: [S.jsx(ListTrigger, { onClick: () => setDialog({ mode: "browse" }), label: "Liste auswählen", children: C.find(list => list.id === J)?.name || "Liste auswählen" }), S.jsx("button", { onClick: () => setDialog({ mode: "create" }), children: S.jsx(MVButtonLabel, { icon: "add", children: "Neue Liste" }) }), S.jsx("button", { onClick: xt, disabled: C.find((l) => l.id === J)?.name === "watchlist", children: S.jsx(MVButtonLabel, { icon: "edit", children: "Umbenennen" }) }), S.jsx("button", { onClick: _t, disabled: C.length < 2 || C.find((l) => l.id === J)?.name === "watchlist", children: S.jsx(MVButtonLabel, { icon: "remove", children: "Löschen" }) })] }), o === "search" && S.jsx(SearchField, { value: N, onChange: H, canClear: Boolean(N.trim()) && searchPhase !== "idle" }), S.jsx("div", { className: "filters", "data-filter": Y, children: [["all", "Alle"], ["movie", "Filme"], ["tv", "Serien"]].map(([_, f]) => S.jsx("button", { className: Y === _ ? "active" : "", "aria-pressed": Y === _, onClick: () => el(_), children: f }, _)) }), notice && S.jsx(StreamfinderNotice, { error: notice.error, children: notice.text }), busy && S.jsx("p", { className: "notice", children: "Lädt …" }), S.jsxs("div", { className: "cards", children: [M.map((_) => S.jsx(PreviewCard, { item: _, onChooseLists: () => setDialog({ mode: "assign", item: _ }), signedIn: Boolean(il), saved: G.has(It(_)), watchlist: o === "watchlist", onOpen: () => ul(_), onAdd: () => saveLocal(_), onRemove: () => Pt(_), onWatched: () => yt(_) }, It(_))), !busy && !notice?.error && !M.length && (o === "watchlist" || N.trim()) && S.jsx("p", { className: "notice", children: o === "watchlist" ? "Diese Liste ist leer." : "Keine Treffer gefunden." })] })] })] })] });
 }
-function PreviewCard({ item, lists, signedIn, saved, watchlist, onOpen, onAdd, onRemove, onWatched }) {
+function PreviewCard({ item, onChooseLists, signedIn, saved, watchlist, onOpen, onAdd, onRemove, onWatched }) {
   const categories = [...new Set([item.type === "tv" ? "Serie" : "Film", ...(item.genres || [])])];
   const href = "/title?" + new URLSearchParams({ type: item.type, id: item.id });
   function openDetails(event) {
@@ -7552,7 +7544,7 @@ function PreviewCard({ item, lists, signedIn, saved, watchlist, onOpen, onAdd, o
         S.jsx("ul", { className: "preview-tags", "aria-label": "Kategorien", children: categories.map(tag => S.jsx("li", { children: tag }, tag)) }),
         S.jsxs("div", { className: "preview-actions", children: [
           S.jsx("a", { className: "preview-action preview-details", href, onClick: openDetails, "aria-label": "Details zu " + item.title, children: S.jsx(MVButtonLabel, { icon: "details", children: "Details" }) }),
-          signedIn && S.jsx(MVListAssignment, { item, lists, onAdd }),
+          signedIn && S.jsx(ListTrigger, { onClick: onChooseLists, label: "Listen für " + item.title + " auswählen" }),
           !signedIn && !watchlist && action(saved ? "Gespeichert" : "Zur Watchlist", saved ? S.jsx(zy, { checked: true }) : S.jsx(Ty, {}), () => onAdd(), { disabled: saved }),
           watchlist && action(item.watched ? "Angesehen" : "Als gesehen", S.jsx(zy, { checked: item.watched }), onWatched, { "aria-pressed": Boolean(item.watched) }),
           watchlist && action("Entfernen", S.jsx(Ey, {}), onRemove, { className: "preview-action preview-remove" })
@@ -7614,65 +7606,31 @@ function Ay() {
 function py() {
   return S.jsx("svg", { className: "nav-icon", viewBox: "0 0 24 24", children: S.jsx("path", { d: "M10 17l5-5-5-5m5 5H3m11-9h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5" }) });
 }
+const { ListTrigger, ListDialog } = createListControls(P, Il, StreamfinderNotice);
 fy.createRoot(document.getElementById("root")).render(S.jsx(P.StrictMode, { children: S.jsx(my, {}) }));
-function MVListAssignment({ item, lists = [], onAdd }) {
-  const [busy, setBusy] = P.useState(false);
-  return S.jsxs("label", { className: "preview-picker", onClick: (e) => e.stopPropagation(), children: [
-    S.jsx("svg", { className: "nav-icon", viewBox: "0 0 24 24", "aria-hidden": true, children: S.jsx("path", { d: "M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1" }) }),
-    S.jsxs("select", { "aria-label": `Liste für ${item.title}`, value: "", disabled: busy || !lists.length, onChange: async (e) => {
-      const id = Number(e.target.value);
-      if (!id) return;
-      setBusy(true);
-      try {
-        await onAdd(id);
-      } catch {
-      } finally {
-        setBusy(false);
-      }
-    }, children: [
-      S.jsx("option", { value: "", children: busy ? "Wird gespeichert …" : "Liste auswählen …" }),
-      ...lists.map((list) => S.jsx("option", { value: list.id, children: list.name }, list.id))
-    ] })
-  ] });
-}
 function MVDetailAssignment({ item }) {
-  const [lists, setLists] = P.useState([]), [message, setMessage] = P.useState(""), [error, setError] = P.useState(false), [busy, setBusy] = P.useState(false);
+  const [user, setUser] = P.useState(undefined);
+  const [dialogOpen, setDialogOpen] = P.useState(false);
+  const [notice, setNotice] = P.useState(null);
   P.useEffect(() => {
     let mounted = true;
-    sy().then(async ({ user }) => {
-      if (user) {
-        const data = await Il("lists");
-        if (mounted) setLists(data.lists);
-      }
-    }).catch(() => {
-    });
-    return () => {
-      mounted = false;
-    };
+    sy().then(result => { if (mounted) setUser(result.user); })
+      .catch(error => { if (mounted) setNotice({ text: error.message, error: true }); });
+    return () => { mounted = false; };
   }, []);
-  async function add(listId) {
-    setBusy(true);
-    setMessage("");
-    setError(false);
+  function saveLocal() {
     try {
-      const { user } = await sy();
-      if (user) {
-        await Il("items", { method: "POST", body: { list_id: listId || 0, media_id: item.id, media_type: item.type, title: item.title, year: item.year, poster: item.poster, overview: item.overview } });
-      } else {
-        const items = Mo();
-        if (!items.some((i) => It(i) === It(item))) dy([{ ...item, watched: false }, ...items]);
-      }
-      setMessage(`In „${lists.find((l) => l.id === listId)?.name || "watchlist"}“ gespeichert.`);
-    } catch (e) {
-      setError(true);
-      setMessage(e.message);
-    } finally {
-      setBusy(false);
+      const items = Mo();
+      if (!items.some(entry => It(entry) === It(item))) dy([{ ...item, watched: false }, ...items]);
+      setNotice({ text: "In der Watchlist gespeichert." });
+    } catch (error) {
+      setNotice({ text: error.message, error: true });
     }
   }
   return S.jsxs("div", { className: "detail-assignment", children: [
-    S.jsx("button", { className: "primary", disabled: busy, onClick: () => add(), children: busy ? "Wird gespeichert …" : "In watchlist speichern" }),
-    lists.length > 0 && S.jsx(MVListAssignment, { item, lists, onAdd: add }),
-    message && S.jsx(StreamfinderNotice, { error, children: message })
+    user && S.jsx(ListTrigger, { onClick: () => setDialogOpen(true) }),
+    user === null && S.jsx("button", { className: "primary", onClick: saveLocal, children: "In Watchlist speichern" }),
+    dialogOpen && S.jsx(ListDialog, { mode: "assign", item, onClose: () => setDialogOpen(false), onSaved: () => setNotice({ text: "Titel gespeichert." }) }),
+    notice && S.jsx(StreamfinderNotice, { error: notice.error, children: notice.text })
   ] });
 }
