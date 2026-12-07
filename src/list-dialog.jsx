@@ -112,11 +112,10 @@ export function createListControls(React, api, Notice) {
       onSaved(result);
     }
 
-    const pickerHeading = item ? "Wo möchtest du dir diesen Titel merken?" : "Welche Liste möchtest du öffnen?";
     return <dialog ref={dialog} className="list-dialog" aria-labelledby="list-dialog-title"
       onCancel={event => { event.preventDefault(); if (!saving) onClose(); }}>
       <div className="list-dialog-heading">
-        <h2 id="list-dialog-title">{page === "name" ? "Neue Liste" : pickerHeading}</h2>
+        <h2 id="list-dialog-title">{page === "name" ? "Neue Liste" : "Deine Listen"}</h2>
         <button type="button" className="dialog-close" aria-label="Schließen" disabled={saving} onClick={onClose}>×</button>
       </div>
       {item && <p className="dialog-item-title">{item.title}</p>}
