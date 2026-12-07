@@ -141,15 +141,13 @@ function localize_entries(array $entries, string $id_key = 'id'): array {
         if ($meta) $entry['title'] = $meta['title'];
         // Do not quietly display an English synopsis when a German one is absent.
         $entry['overview'] = $meta['overview'] ?? '';
-        if (isset($entry['genres'])) {
-            $map = ['Action'=>'Action','Adventure'=>'Abenteuer','Animation'=>'Animation','Biography'=>'Biografie',
-                'Comedy'=>'Komödie','Crime'=>'Krimi','Documentary'=>'Dokumentation','Drama'=>'Drama','Family'=>'Familie',
-                'Fantasy'=>'Fantasy','History'=>'Geschichte','Horror'=>'Horror','Music'=>'Musik','Musical'=>'Musical',
-                'Mystery'=>'Mystery','Romance'=>'Romanze','Sci-Fi'=>'Science-Fiction','Sport'=>'Sport',
-                'Thriller'=>'Thriller','War'=>'Krieg','Western'=>'Western','Short'=>'Kurzfilm','News'=>'Nachrichten',
-                'Reality-TV'=>'Reality-TV','Talk-Show'=>'Talkshow','Game-Show'=>'Spielshow'];
-            $entry['genres'] = array_map(static function($g) use ($map) { return $map[$g] ?? $g; }, $meta['genres'] ?? $entry['genres']);
-        }
+        $map = ['Action'=>'Action','Adventure'=>'Abenteuer','Animation'=>'Animation','Biography'=>'Biografie',
+            'Comedy'=>'Komödie','Crime'=>'Krimi','Documentary'=>'Dokumentation','Drama'=>'Drama','Family'=>'Familie',
+            'Fantasy'=>'Fantasy','History'=>'Geschichte','Horror'=>'Horror','Music'=>'Musik','Musical'=>'Musical',
+            'Mystery'=>'Mystery','Romance'=>'Romanze','Sci-Fi'=>'Science-Fiction','Sport'=>'Sport',
+            'Thriller'=>'Thriller','War'=>'Krieg','Western'=>'Western','Short'=>'Kurzfilm','News'=>'Nachrichten',
+            'Reality-TV'=>'Reality-TV','Talk-Show'=>'Talkshow','Game-Show'=>'Spielshow'];
+        $entry['genres'] = array_map(static function($g) use ($map) { return $map[$g] ?? $g; }, $meta['genres'] ?? $entry['genres'] ?? []);
         $entry['metadata_language'] = $meta ? 'de' : 'original';
     }
     unset($entry);
@@ -312,6 +310,15 @@ if ($action === 'item' && $method === 'DELETE') {
     $user_id = require_user(); $input = body();
     statement('DELETE FROM wp_streamfinder_items WHERE list_id=? AND user_id=? AND media_id=? AND media_type=?', [(int)($input['list_id']??0),$user_id,clean_name($input['media_id']??'',32),($input['media_type']??'')==='tv'?'tv':'movie']);
     respond(['ok' => true]);
+}
+
+if ($action === 'genres' && $method === 'GET') {
+    $ids = explode(',', (string)($_GET['ids'] ?? ''));
+    if (count($ids) > 20 || count(preg_grep('/^tt\d+$/D', $ids)) !== count($ids)) {
+        respond(['error' => 'Ungültige Titelauswahl.'], 422);
+    }
+    $entries = array_map(static function ($id) { return ['id'=>$id, 'title'=>'']; }, $ids);
+    respond(['genres' => array_column(localize_entries($entries), 'genres', 'id')]);
 }
 
 if ($action === 'search') {

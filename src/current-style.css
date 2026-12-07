@@ -78,3 +78,43 @@
 .clear-search .nav-icon { width: 20px; height: 20px; }
 .clear-search:is(:hover, :focus-visible) { color: #fff; background: #ffffff0d; }
 .clear-search:focus-visible { outline: 2px solid #b9d8ff; }
+
+/* Preview tiles share one action row across search results and watchlists. */
+.card.preview-card {
+  grid-template-columns: clamp(72px, 16%, 104px) minmax(0, 1fr);
+  gap: clamp(12px, 2vw, 18px);
+}
+.preview-poster { align-self: start; width: 100%; }
+.preview-poster img { display: block; }
+.preview-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.preview-copy h3 { margin: 0; line-height: 1.2; overflow-wrap: anywhere; }
+.card .preview-year { margin-top: 4px; font-variant-numeric: tabular-nums; }
+.preview-tags, .preview-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.preview-tags { list-style: none; padding: 0; margin: 9px 0 14px; }
+.preview-tags li {
+  border: 1px solid #90c5ff26; border-radius: 999px;
+  padding: 3px 9px; color: #bed0e6; background: #90c5ff0b; font-size: .75rem;
+}
+.preview-actions { margin-top: auto; width: 100%; }
+.preview-action, .preview-picker select {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 38px; max-width: 100%; padding: 5px 11px;
+  border: 1px solid #90c5ff40; border-radius: 10px;
+  background: #18243a; color: #dfebfb; font: inherit; font-size: .8125rem;
+  font-weight: 500; text-decoration: none; cursor: pointer;
+}
+.preview-details { background: #222c45; }
+.preview-action:hover, .preview-picker select:hover { border-color: #90c5ff80; }
+.preview-action:focus-visible, .preview-picker select:focus-visible { outline: 2px solid #b9d8ff; outline-offset: 2px; }
+.preview-action:disabled { opacity: .7; }
+.preview-picker { position: relative; display: inline-flex; min-width: 0; max-width: 100%; }
+.preview-picker select { padding-inline-start: 31px; }
+.preview-picker > svg { position: absolute; inset-inline-start: 9px; top: 50%; transform: translateY(-50%); pointer-events: none; color: #bed0e6; }
+@media (max-width: 560px) {
+  .preview-action, .preview-picker select { min-height: 44px; }
+}
