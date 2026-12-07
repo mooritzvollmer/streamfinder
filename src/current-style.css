@@ -58,3 +58,23 @@
   color: #90a1b9;
   pointer-events: none;
 }
+
+.searchbox .clear-search {
+  position: absolute;
+  inset-inline-end: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #b6c4d6;
+  cursor: pointer;
+}
+.clear-search .nav-icon { width: 20px; height: 20px; }
+.clear-search:is(:hover, :focus-visible) { color: #fff; background: #ffffff0d; }
+.clear-search:focus-visible { outline: 2px solid #b9d8ff; }
