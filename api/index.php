@@ -1,9 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Streamfinder owns its tables and sessions. WordPress is only used as the
-// already configured MySQL connection and HTTP client on this hosting account.
-require_once dirname(__DIR__, 2) . '/attraktor/dist/wp-load.php';
+require_once __DIR__ . '/storage.php';
 
 if (session_status() !== PHP_SESSION_ACTIVE) {
     session_name('streamfinder_session');
@@ -21,12 +19,14 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 
-global $wpdb;
-$prefix = $wpdb->prefix . 'streamfinder_';
+set_exception_handler(static function (Throwable $error): void {
+    error_log('Streamfinder request failed: ' . get_class($error) . ' (' . $error->getCode() . ')');
+    respond(['error' => 'Der Dienst ist vorübergehend nicht verfügbar.'], 503);
+});
 
 function respond($data, int $status = 200): void {
     http_response_code($status);
-    echo wp_json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
 
@@ -53,70 +53,45 @@ function require_csrf(): void {
 }
 
 function clean_name($value, int $max = 80): string {
-    return mb_substr(trim(wp_strip_all_tags((string) $value)), 0, $max);
-}
-
-function install_schema(): void {
-    global $wpdb, $prefix;
-    $version = '2';
-    if (get_option('streamfinder_schema_version') === $version) return;
-    require_once ABSPATH . 'wp-admin/includes/upgrade.php';
-    $charset = $wpdb->get_charset_collate();
-    dbDelta("CREATE TABLE {$prefix}users (
-      id bigint unsigned NOT NULL AUTO_INCREMENT,
-      username varchar(60) NOT NULL,
-      email varchar(190) NOT NULL,
-      password_hash varchar(255) NOT NULL,
-      created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      PRIMARY KEY (id), UNIQUE KEY username (username), UNIQUE KEY email (email)
-    ) $charset;");
-    dbDelta("CREATE TABLE {$prefix}lists (
-      id bigint unsigned NOT NULL AUTO_INCREMENT,
-      user_id bigint unsigned NOT NULL,
-      name varchar(80) NOT NULL,
-      created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      PRIMARY KEY (id), KEY owner (user_id)
-    ) $charset;");
-    dbDelta("CREATE TABLE {$prefix}items (
-      id bigint unsigned NOT NULL AUTO_INCREMENT,
-      list_id bigint unsigned NOT NULL,
-      user_id bigint unsigned NOT NULL,
-      media_id varchar(32) NOT NULL,
-      media_type varchar(12) NOT NULL,
-      title varchar(255) NOT NULL,
-      year varchar(12) NULL,
-      poster text NULL,
-      overview text NULL,
-      watched tinyint(1) NOT NULL DEFAULT 0,
-      created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      PRIMARY KEY (id), UNIQUE KEY list_media (list_id,media_id,media_type), KEY owner (user_id), KEY list_owner (list_id,user_id)
-    ) $charset;");
-    update_option('streamfinder_schema_version', $version, false);
+    return mb_substr(trim(strip_tags((string) $value)), 0, $max);
 }
 
 function ensure_default_list(int $user_id): int {
-    global $wpdb, $prefix;
-    $id = (int) $wpdb->get_var($wpdb->prepare("SELECT id FROM {$prefix}lists WHERE user_id=%d AND name=%s ORDER BY id LIMIT 1", $user_id, 'watchlist'));
-    if ($id) return $id;
-    $legacy = (int) $wpdb->get_var($wpdb->prepare("SELECT id FROM {$prefix}lists WHERE user_id=%d AND name=%s ORDER BY id LIMIT 1", $user_id, 'Meine Watchlist'));
-    if ($legacy) { $wpdb->update($prefix . 'lists', ['name'=>'watchlist'], ['id'=>$legacy, 'user_id'=>$user_id]); return $legacy; }
-    $wpdb->insert($prefix . 'lists', ['user_id' => $user_id, 'name' => 'watchlist']);
-    return (int) $wpdb->insert_id;
+    $id = statement('SELECT id FROM wp_streamfinder_lists WHERE user_id=? AND name=? ORDER BY id LIMIT 1', [$user_id,'watchlist'])->fetchColumn();
+    if ($id) return (int)$id;
+    $legacy = statement('SELECT id FROM wp_streamfinder_lists WHERE user_id=? AND name=? ORDER BY id LIMIT 1', [$user_id,'Meine Watchlist'])->fetchColumn();
+    if ($legacy) {
+        statement('UPDATE wp_streamfinder_lists SET name=? WHERE id=? AND user_id=?', ['watchlist',$legacy,$user_id]);
+        return (int)$legacy;
+    }
+    statement('INSERT INTO wp_streamfinder_lists (user_id,name) VALUES (?,?)', [$user_id,'watchlist']);
+    return (int)streamfinder_db()->lastInsertId();
 }
 
 function owned_list(int $list_id, int $user_id): bool {
-    global $wpdb, $prefix;
-    return (bool) $wpdb->get_var($wpdb->prepare("SELECT id FROM {$prefix}lists WHERE id=%d AND user_id=%d", $list_id, $user_id));
+    return (bool)statement('SELECT id FROM wp_streamfinder_lists WHERE id=? AND user_id=?', [$list_id,$user_id])->fetchColumn();
+}
+
+function fetch_json(string $url, ?array $payload = null, array $headers = []): ?array {
+    $handle = curl_init($url);
+    curl_setopt_array($handle, [
+        CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 12, CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3, CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS,
+        CURLOPT_ENCODING => '', CURLOPT_HTTPHEADER => $headers,
+        CURLOPT_USERAGENT => 'Streamfinder/3.0 (+https://streamfinder.moritzvollmer.de)',
+    ]);
+    if ($payload !== null) curl_setopt($handle, CURLOPT_POSTFIELDS, json_encode($payload));
+    $body = curl_exec($handle);
+    $status = curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
+    if ($body === false || $status < 200 || $status >= 300) return null;
+    $data = json_decode($body, true);
+    return is_array($data) ? $data : null;
 }
 
 function remote_json(string $url): array {
-    $response = wp_remote_get($url, ['timeout' => 12, 'user-agent' => 'Streamfinder/3.0 (+https://streamfinder.moritzvollmer.de)']);
-    if (is_wp_error($response)) respond(['error' => 'Der Filmdienst ist gerade nicht erreichbar.'], 502);
-    $status = wp_remote_retrieve_response_code($response);
-    $json = json_decode((string) wp_remote_retrieve_body($response), true);
-    if ($status < 200 || $status >= 300 || !is_array($json)) respond(['error' => 'Ungültige Antwort des Filmdienstes.'], 502);
-    return $json;
+    $data = fetch_json($url);
+    if ($data === null) respond(['error' => 'Der Filmdienst ist gerade nicht erreichbar.'], 502);
+    return $data;
 }
 
 function poster_url(array $entry): ?string {
@@ -130,7 +105,7 @@ function german_metadata(array $ids): array {
     $result = []; $missing = [];
     foreach (array_unique($ids) as $id) {
         if (!preg_match('/^tt\d+$/', (string)$id)) continue;
-        $cached = get_transient('sf_de_v1_' . $id);
+        $cached = cache_read('sf_de_v1_' . $id);
         if (is_array($cached)) $result[$id] = $cached;
         else $missing[] = $id;
     }
@@ -139,14 +114,11 @@ function german_metadata(array $ids): array {
         foreach ($batch as $i => $id) {
             $fields[] = 't'.$i.':title(id:"'.$id.'"){titleText{text} originalTitleText{text} plot{plotText{plainText}} genres{genres{text}}}';
         }
-        $response = wp_remote_post('https://api.graphql.imdb.com/', [
-            'timeout' => 12,
-            'headers' => ['Content-Type'=>'application/json', 'Accept-Language'=>'de-DE,de;q=0.9',
-                'x-imdb-client-name'=>'imdb-web-next-localized', 'x-imdb-user-country'=>'DE', 'x-imdb-user-language'=>'de-DE'],
-            'body' => wp_json_encode(['query'=>'{'.implode(' ', $fields).'}']),
+        $json = fetch_json('https://api.graphql.imdb.com/', ['query' => '{'.implode(' ', $fields).'}'], [
+            'Content-Type: application/json','Accept-Language: de-DE,de;q=0.9',
+            'x-imdb-client-name: imdb-web-next-localized','x-imdb-user-country: DE','x-imdb-user-language: de-DE',
         ]);
-        if (is_wp_error($response) || wp_remote_retrieve_response_code($response) !== 200) continue;
-        $json = json_decode((string)wp_remote_retrieve_body($response), true);
+        if (!$json) continue;
         foreach ($batch as $i => $id) {
             $entry = $json['data']['t'.$i] ?? null;
             if (!is_array($entry) || empty($entry['titleText']['text'])) continue;
@@ -155,7 +127,7 @@ function german_metadata(array $ids): array {
                 'overview'=>(string)($entry['plot']['plotText']['plainText']??''),
                 'genres'=>array_column($entry['genres']['genres']??[], 'text')];
             $result[$id] = $meta;
-            set_transient('sf_de_v1_'.$id, $meta, 7 * DAY_IN_SECONDS);
+            cache_write('sf_de_v1_'.$id, $meta, 7 * 86400);
         }
     }
     return $result;
@@ -188,7 +160,7 @@ function localize_entries(array $entries, string $id_key = 'id'): array {
 // a significant title word/prefix. Exact-query suggestions always stay first.
 function search_suggestions(string $query): array {
     $cache_key = 'sf_search_v2_' . md5(mb_strtolower($query));
-    $cached = get_transient($cache_key);
+    $cached = cache_read($cache_key);
     if (is_array($cached)) return $cached;
     $read = static function(string $term): array {
         $json = remote_json('https://v3.sg.media-imdb.com/suggestion/x/' . rawurlencode(mb_strtolower($term)) . '.json');
@@ -214,11 +186,10 @@ function search_suggestions(string $query): array {
         if (count($unique) >= 12) break;
     }
     $results = array_values($unique);
-    set_transient($cache_key, $results, 15 * MINUTE_IN_SECONDS);
+    cache_write($cache_key, $results, 15 * 60);
     return $results;
 }
 
-install_schema();
 if (empty($_SESSION['streamfinder_csrf'])) $_SESSION['streamfinder_csrf'] = bin2hex(random_bytes(24));
 
 $action = isset($_GET['action']) ? (string) $_GET['action'] : 'session';
@@ -228,7 +199,7 @@ if (!in_array($method, ['GET', 'HEAD'], true)) require_csrf();
 if ($action === 'session') {
     $user = null;
     if (current_user_id()) {
-        $user = $wpdb->get_row($wpdb->prepare("SELECT id,username,email FROM {$prefix}users WHERE id=%d", current_user_id()), ARRAY_A);
+        $user = statement("SELECT id,username,email FROM wp_streamfinder_users WHERE id=?", [current_user_id()])->fetch();
     }
     respond(['user' => $user, 'csrf' => $_SESSION['streamfinder_csrf']]);
 }
@@ -236,22 +207,25 @@ if ($action === 'session') {
 if ($action === 'signup' && $method === 'POST') {
     $input = body();
     $username = clean_name($input['username'] ?? '', 60);
-    $email = sanitize_email((string) ($input['email'] ?? ''));
+    $email = trim((string) ($input['email'] ?? ''));
     $password = (string) ($input['password'] ?? '');
-    if (mb_strlen($username) < 2 || !is_email($email) || strlen($password) < 8) respond(['error' => 'Bitte Username, gültige E-Mail und mindestens 8 Passwortzeichen angeben.'], 422);
-    $exists = $wpdb->get_var($wpdb->prepare("SELECT id FROM {$prefix}users WHERE username=%s OR email=%s", $username, $email));
+    if (mb_strlen($username) < 2 || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 8) respond(['error' => 'Bitte Username, gültige E-Mail und mindestens 8 Passwortzeichen angeben.'], 422);
+    $exists = statement("SELECT id FROM wp_streamfinder_users WHERE username=? OR email=?", [$username, $email])->fetchColumn();
     if ($exists) respond(['error' => 'Username oder E-Mail ist bereits registriert.'], 409);
-    $ok = $wpdb->insert($prefix . 'users', ['username' => $username, 'email' => $email, 'password_hash' => password_hash($password, PASSWORD_DEFAULT)]);
-    if (!$ok) respond(['error' => 'Account konnte nicht erstellt werden.'], 500);
-    $_SESSION['streamfinder_user_id'] = (int) $wpdb->insert_id;
-    ensure_default_list((int) $wpdb->insert_id);
+    streamfinder_db()->beginTransaction();
+    statement('INSERT INTO wp_streamfinder_users(username,email,password_hash) VALUES(?,?,?)', [$username,$email,password_hash($password,PASSWORD_DEFAULT)]);
+    $userId = (int)streamfinder_db()->lastInsertId();
+    ensure_default_list($userId);
+    streamfinder_db()->commit();
+    session_regenerate_id(true);
+    $_SESSION['streamfinder_user_id'] = $userId;
     respond(['user' => ['id' => current_user_id(), 'username' => $username, 'email' => $email]], 201);
 }
 
 if ($action === 'login' && $method === 'POST') {
     $input = body();
     $login = trim((string) ($input['login'] ?? ''));
-    $row = $wpdb->get_row($wpdb->prepare("SELECT id,username,email,password_hash FROM {$prefix}users WHERE username=%s OR email=%s LIMIT 1", $login, $login), ARRAY_A);
+    $row = statement("SELECT id,username,email,password_hash FROM wp_streamfinder_users WHERE username=? OR email=? LIMIT 1", [$login, $login])->fetch();
     if (!$row || !password_verify((string) ($input['password'] ?? ''), $row['password_hash'])) respond(['error' => 'Login oder Passwort ist falsch.'], 401);
     session_regenerate_id(true);
     $_SESSION['streamfinder_user_id'] = (int) $row['id'];
@@ -261,14 +235,15 @@ if ($action === 'login' && $method === 'POST') {
 
 if ($action === 'logout' && $method === 'POST') {
     $_SESSION = [];
-    session_destroy();
-    respond(['ok' => true]);
+    session_regenerate_id(true);
+    $_SESSION['streamfinder_csrf'] = bin2hex(random_bytes(24));
+    respond(['ok' => true, 'csrf' => $_SESSION['streamfinder_csrf']]);
 }
 
 if ($action === 'lists' && $method === 'GET') {
     $user_id = require_user();
     ensure_default_list($user_id);
-    $lists = $wpdb->get_results($wpdb->prepare("SELECT l.id,l.name,l.created_at,COUNT(i.id) item_count FROM {$prefix}lists l LEFT JOIN {$prefix}items i ON i.list_id=l.id WHERE l.user_id=%d GROUP BY l.id ORDER BY l.id", $user_id), ARRAY_A);
+    $lists = statement("SELECT l.id,l.name,l.created_at,COUNT(i.id) item_count FROM wp_streamfinder_lists l LEFT JOIN wp_streamfinder_items i ON i.list_id=l.id WHERE l.user_id=? GROUP BY l.id ORDER BY l.id", [$user_id])->fetchAll();
     foreach ($lists as &$list) { $list['id'] = (int) $list['id']; $list['item_count'] = (int) $list['item_count']; }
     respond(['lists' => $lists, 'default_list_id' => ensure_default_list($user_id)]);
 }
@@ -278,8 +253,8 @@ if ($action === 'lists' && $method === 'POST') {
     $name = clean_name(body()['name'] ?? '');
     if (mb_strtolower($name) === 'watchlist') respond(['error'=>'Die Standardliste watchlist besteht bereits.'], 409);
     if ($name === '') respond(['error' => 'Bitte einen Listennamen angeben.'], 422);
-    $wpdb->insert($prefix . 'lists', ['user_id' => $user_id, 'name' => $name]);
-    respond(['list' => ['id' => (int) $wpdb->insert_id, 'name' => $name, 'item_count' => 0]], 201);
+    statement('INSERT INTO wp_streamfinder_lists(user_id,name) VALUES(?,?)', [$user_id,$name]);
+    respond(['list' => ['id' => (int) streamfinder_db()->lastInsertId(), 'name' => $name, 'item_count' => 0]], 201);
 }
 
 if ($action === 'list' && $method === 'PATCH') {
@@ -287,7 +262,7 @@ if ($action === 'list' && $method === 'PATCH') {
     if (!$id || !owned_list($id, $user_id) || $name === '') respond(['error' => 'Liste nicht gefunden oder Name ungültig.'], 404);
     if ($id === ensure_default_list($user_id)) respond(['error'=>'Die Standardliste heißt immer watchlist.'], 409);
     if (mb_strtolower($name) === 'watchlist') respond(['error'=>'Dieser Name ist für die Standardliste reserviert.'], 409);
-    $wpdb->update($prefix . 'lists', ['name' => $name, 'updated_at' => current_time('mysql')], ['id' => $id, 'user_id' => $user_id]);
+    statement('UPDATE wp_streamfinder_lists SET name=?, updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=?', [$name,$id,$user_id]);
     respond(['ok' => true]);
 }
 
@@ -295,17 +270,19 @@ if ($action === 'list' && $method === 'DELETE') {
     $user_id = require_user(); $id = (int) (body()['id'] ?? 0);
     if (!owned_list($id, $user_id)) respond(['error' => 'Liste nicht gefunden.'], 404);
     if ($id === ensure_default_list($user_id)) respond(['error'=>'Die Standardliste watchlist bleibt bestehen.'], 409);
-    $count = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$prefix}lists WHERE user_id=%d", $user_id));
+    $count = (int) statement("SELECT COUNT(*) FROM wp_streamfinder_lists WHERE user_id=?", [$user_id])->fetchColumn();
     if ($count <= 1) respond(['error' => 'Mindestens eine Liste muss bestehen bleiben.'], 409);
-    $wpdb->delete($prefix . 'items', ['list_id' => $id, 'user_id' => $user_id]);
-    $wpdb->delete($prefix . 'lists', ['id' => $id, 'user_id' => $user_id]);
+    streamfinder_db()->beginTransaction();
+    statement('DELETE FROM wp_streamfinder_items WHERE list_id=? AND user_id=?', [$id,$user_id]);
+    statement('DELETE FROM wp_streamfinder_lists WHERE id=? AND user_id=?', [$id,$user_id]);
+    streamfinder_db()->commit();
     respond(['ok' => true]);
 }
 
 if ($action === 'items' && $method === 'GET') {
     $user_id = require_user(); $list_id = (int) ($_GET['list_id'] ?? 0);
     if (!owned_list($list_id, $user_id)) respond(['error' => 'Liste nicht gefunden.'], 404);
-    $items = $wpdb->get_results($wpdb->prepare("SELECT id,media_id,media_type,title,year,poster,overview,watched,created_at FROM {$prefix}items WHERE list_id=%d AND user_id=%d ORDER BY created_at DESC,id DESC", $list_id, $user_id), ARRAY_A);
+    $items = statement("SELECT id,media_id,media_type,title,year,poster,overview,watched,created_at FROM wp_streamfinder_items WHERE list_id=? AND user_id=? ORDER BY created_at DESC,id DESC", [$list_id, $user_id])->fetchAll();
     foreach ($items as &$item) { $item['id'] = (int) $item['id']; $item['watched'] = (bool) $item['watched']; }
     respond(['items' => localize_entries($items, 'media_id')]);
 }
@@ -316,21 +293,24 @@ if ($action === 'items' && $method === 'POST') {
     if (!owned_list($list_id, $user_id)) respond(['error' => 'Liste nicht gefunden.'], 404);
     $media_id = clean_name($input['media_id'] ?? '', 32); $type = ($input['media_type'] ?? '') === 'tv' ? 'tv' : 'movie'; $title = clean_name($input['title'] ?? '', 255);
     if (!$media_id || !$title) respond(['error' => 'Titel ist unvollständig.'], 422);
-    $sql = $wpdb->prepare("INSERT INTO {$prefix}items (list_id,user_id,media_id,media_type,title,year,poster,overview) VALUES (%d,%d,%s,%s,%s,%s,%s,%s) ON DUPLICATE KEY UPDATE title=VALUES(title),year=VALUES(year),poster=VALUES(poster),overview=VALUES(overview)", $list_id,$user_id,$media_id,$type,$title,clean_name($input['year'] ?? '',12),esc_url_raw((string)($input['poster']??'')),sanitize_textarea_field((string)($input['overview']??'')));
-    $saved = $wpdb->query($sql);
-    if ($saved === false) respond(['error'=>'Der Titel konnte nicht gespeichert werden. Bitte versuche es erneut.'], 500);
+    $poster = (string)($input['poster'] ?? '');
+    if (!in_array(parse_url($poster, PHP_URL_SCHEME), ['http','https'], true)) $poster = '';
+    statement('INSERT INTO wp_streamfinder_items(list_id,user_id,media_id,media_type,title,year,poster,overview)
+        VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(list_id,media_id,media_type)
+        DO UPDATE SET title=excluded.title,poster=excluded.poster,overview=excluded.overview',
+        [$list_id,$user_id,$media_id,$type,$title,clean_name($input['year']??'',12),$poster,strip_tags((string)($input['overview']??''))]);
     respond(['ok' => true, 'list_id'=>$list_id]);
 }
 
 if ($action === 'item' && $method === 'PATCH') {
     $user_id = require_user(); $input = body(); $id = (int) ($input['id'] ?? 0);
-    $wpdb->update($prefix . 'items', ['watched' => !empty($input['watched']) ? 1 : 0], ['id' => $id, 'user_id' => $user_id]);
+    statement('UPDATE wp_streamfinder_items SET watched=? WHERE id=? AND user_id=?', [!empty($input['watched'])?1:0,$id,$user_id]);
     respond(['ok' => true]);
 }
 
 if ($action === 'item' && $method === 'DELETE') {
     $user_id = require_user(); $input = body();
-    $wpdb->delete($prefix . 'items', ['list_id' => (int)($input['list_id']??0), 'user_id' => $user_id, 'media_id' => clean_name($input['media_id']??'',32), 'media_type' => ($input['media_type']??'')==='tv'?'tv':'movie']);
+    statement('DELETE FROM wp_streamfinder_items WHERE list_id=? AND user_id=? AND media_id=? AND media_type=?', [(int)($input['list_id']??0),$user_id,clean_name($input['media_id']??'',32),($input['media_type']??'')==='tv'?'tv':'movie']);
     respond(['ok' => true]);
 }
 
@@ -366,7 +346,7 @@ if ($action === 'title') {
 }
 
 if ($action === 'stats') {
-    $count = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$prefix}users");
+    $count = (int) statement("SELECT COUNT(*) FROM wp_streamfinder_users")->fetchColumn();
     respond(['users' => $count]);
 }
 
