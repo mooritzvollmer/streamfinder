@@ -130,8 +130,12 @@
   color: #aab8ca;
   font-size: .75rem;
 }
-.preview-secondary .preview-action[aria-pressed="true"] { color: #b6e5c7; }
 .preview-secondary .preview-action:hover { background: #ffffff08; color: #e2e8f0; }
+.preview-secondary .preview-action[aria-pressed="true"] {
+  border-color: #86d9a66b;
+  background: #86d9a60a;
+  color: #b6e5c7;
+}
 .preview-secondary .preview-remove:hover { color: #fecaca; }
 .preview-action:hover { border-color: #90c5ff80; }
 .preview-action:focus-visible { outline: 2px solid #b9d8ff; outline-offset: 2px; }

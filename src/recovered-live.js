@@ -7476,7 +7476,20 @@ function yy() {
   }
   async function yt(_) {
     const f = !_.watched;
-    if (K((g) => g.map((O) => It(O) === It(_) ? { ...O, watched: f } : O)), il) try {
+    K(items => {
+      const index = items.findIndex(item => It(item) === It(_));
+      if (index < 0) return items;
+      const updated = items.slice();
+      const marked = { ...updated[index], watched: f };
+      if (f) {
+        updated.splice(index, 1);
+        updated.push(marked);
+      } else {
+        updated[index] = marked;
+      }
+      return updated;
+    });
+    if (il) try {
       await Il("item", { method: "PATCH", body: { id: _.rowId, watched: f } });
     } catch (g) {
       setNotice({ text: g.message, error: true });
@@ -7520,7 +7533,10 @@ function yy() {
   const busy = o === "search" ? searchPhase === "loading" : Xl;
   const totalTitles = il ? accountTitleCount : A.length;
   const currentList = C.find(list => list.id === J);
-  const z = currentList?.item_count ?? A.length, M = (o === "search" ? yl : A).filter((_) => Y === "all" || _.type === Y), G = P.useMemo(() => new Set(A.map(It)), [A]), ul = (_) => {
+  const z = currentList?.item_count ?? A.length;
+  const M = (o === "search" ? yl : A).filter(item => Y === "all" || item.type === Y);
+  if (o === "watchlist") M.sort((a, b) => Number(Boolean(a.watched)) - Number(Boolean(b.watched)));
+  const G = P.useMemo(() => new Set(A.map(It)), [A]), ul = (_) => {
     history.pushState({ detail: true }, "", `/title?type=${_.type}&id=${_.id}`), dispatchEvent(new PopStateEvent("popstate"));
   };
   return S.jsxs(No, { children: [S.jsx(vy, { user: il, onLogin: () => xl(true), onLogout: tt }), dialog && il && S.jsx(ListDialog, { ...dialog, activeId: J, onClose: () => setDialog(null), onSaved: afterListSave, onBrowse: id => { bl(id); R("watchlist"); } }), mt && S.jsx(Sy, { onClose: () => xl(false), onAuthenticated: Pl }), S.jsxs("section", { className: "hero-grid", children: [S.jsxs("div", { className: "intro", children: [S.jsx("p", { className: "eyebrow", children: "Streamen, leihen, kaufen" }), S.jsxs("h1", { children: ["Was willst du ", S.jsx("em", { children: "heute" }), " sehen?"] }), S.jsx("p", { children: il ? `Organisiere Filme und Serien in beliebig vielen benannten Listen. Aktuell geöffnet: ${C.find((_) => _.id === J)?.name || "Watchlist"}.` : "Finde Filme und Serien und speichere deine Watchlist lokal. Mit einem Account kannst du mehrere benannte Listen geräteübergreifend verwalten." })] }), S.jsxs("div", { className: "panel", children: [S.jsxs("div", { className: "tabs", "data-selection": o === "watchlist" ? "watchlist" : "search", children: [S.jsx("button", { className: o === "search" ? "active" : "", "aria-pressed": o === "search", onClick: () => R("search"), children: S.jsx(MVButtonLabel, { icon: "search", children: "Suchen" }) }), S.jsxs("button", { className: o === "watchlist" ? "active" : "", "aria-pressed": o === "watchlist", onClick: () => R("watchlist"), children: [S.jsx(MVButtonLabel, { icon: il ? "lists" : "watchlist", children: il ? "Listen" : "Watchlist" }), totalTitles != null && S.jsx("b", { title: totalTitles + " Titel insgesamt", children: S.jsx("span", { className: "watchlist-count-value", children: totalTitles }) })] })] }), il && o === "watchlist" && S.jsx(ListToolbar, { list: currentList, count: z, onBrowse: () => setDialog({ mode: "browse" }), onCreate: () => setDialog({ mode: "create" }), onRename: xt, onDelete: _t, canDelete: C.length > 1 }, J), o === "search" && S.jsx(SearchField, { value: N, onChange: H, canClear: Boolean(N.trim()) && searchPhase !== "idle" }), S.jsx("div", { className: "filters", "data-filter": Y, children: [["all", "Alle"], ["movie", "Filme"], ["tv", "Serien"]].map(([_, f]) => S.jsx("button", { className: Y === _ ? "active" : "", "aria-pressed": Y === _, onClick: () => el(_), children: f }, _)) }), notice && S.jsx(StreamfinderNotice, { error: notice.error, children: notice.text }), busy && S.jsx("p", { className: "notice", children: "Lädt …" }), S.jsxs("div", { className: "cards", children: [M.map((_) => S.jsx(PreviewCard, { item: _, onChooseLists: () => setDialog({ mode: "assign", item: _ }), signedIn: Boolean(il), saved: G.has(It(_)), watchlist: o === "watchlist", onOpen: () => ul(_), onAdd: () => saveLocal(_), onRemove: () => Pt(_), onWatched: () => yt(_) }, It(_))), !busy && !notice?.error && !M.length && (o === "watchlist" || N.trim()) && S.jsx("p", { className: "notice", children: o === "watchlist" ? "Diese Liste ist leer." : "Keine Treffer gefunden." })] })] })] })] });
