@@ -7577,7 +7577,7 @@ function PreviewCard({ item, onChooseLists, signedIn, saved, watchlist, onOpen, 
           S.jsx("span", { children: item.year || "Jahr unbekannt" }),
           S.jsx(MVButtonLabel, { icon: item.type === "tv" ? "tv" : "movie", children: item.type === "tv" ? "Serie" : "Film" })
         ] }),
-        genres.length > 0 && S.jsx("ul", { className: "preview-tags", "aria-label": "Genres", children: genres.map(tag => S.jsx("li", { children: tag }, tag)) }),
+        genres.length > 0 && S.jsx("ul", { className: "preview-tags", "aria-label": "Genres", children: genres.map(tag => S.jsx("li", { "data-genre": tag, children: S.jsx("span", { children: tag }) }, tag)) }),
         S.jsxs("div", { className: "preview-actions", children: [
           S.jsx("a", { className: "preview-action preview-details", href, onClick: openDetails, "aria-label": "Details zu " + item.title, children: S.jsx(MVButtonLabel, { icon: "details", children: "Details" }) }),
           signedIn && S.jsx(ListTrigger, { onClick: onChooseLists, label: "Listen für " + item.title + " auswählen" }),

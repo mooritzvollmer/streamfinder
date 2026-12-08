@@ -139,7 +139,17 @@
 .preview-tags { list-style: none; padding: 0; margin: 9px 0 14px; }
 .preview-tags li {
   border: 1px solid #90c5ff26; border-radius: 999px;
-  padding: 2px 7px; color: #bed0e6; background: #90c5ff0b; font-size: .71875rem;
+  padding: 2px 7px; color: #bed0e6; background: #90c5ff0b; font-size: 10px;
+}
+@media (width > 560px) {
+  .preview-tags li { display: grid; place-items: center; }
+  .preview-tags li::before, .preview-tags li > span { grid-area: 1 / 1; }
+  /* Reserve the original label footprint while centering the smaller text. */
+  .preview-tags li::before {
+    content: attr(data-genre);
+    visibility: hidden;
+    font-size: .71875rem;
+  }
 }
 .preview-actions { margin-top: auto; padding-top: 4px; width: 100%; }
 .preview-action {
@@ -182,7 +192,6 @@
 .preview-action:focus-visible { outline: 2px solid #b9d8ff; outline-offset: 2px; }
 .preview-action:disabled { opacity: .7; }
 @media (max-width: 560px) {
-  .preview-tags li { font-size: 10px; }
   .preview-actions .preview-action {
     min-height: 36px;
     padding: 7px 10px;
