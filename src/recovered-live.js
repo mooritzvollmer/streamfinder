@@ -7607,7 +7607,7 @@ function ry() {
   const T = new URLSearchParams(location.search), N = T.get("type"), H = T.get("id"), [o, R] = P.useState(null), [Y, el] = P.useState(""), [yl, U] = P.useState(true);
   return P.useEffect(() => {
     Il("title", { query: { type: N, id: H } }).then((A) => R(A.title)).catch((A) => el(A.message)).finally(() => U(false));
-  }, [N, H]), S.jsxs(No, { narrow: true, children: [S.jsx("button", { className: "back", onClick: () => history.length > 1 ? history.back() : location.assign("/"), children: S.jsx(MVButtonLabel, { icon: "back", children: "Zurück zur Suche" }) }), S.jsxs("section", { className: "detail", children: [yl && S.jsx("p", { className: "notice", children: "Titel wird geladen …" }), Y && S.jsx(StreamfinderNotice, { error: true, children: Y }), o && S.jsxs(S.Fragment, { children: [o.backdrop && S.jsx("img", { className: "backdrop", src: o.backdrop, alt: "" }), S.jsxs("div", { className: "detail-grid", children: [S.jsx("div", { className: "detail-poster", children: o.poster && S.jsx("img", { src: o.poster, alt: "" }) }), S.jsxs("div", { className: "detail-copy", children: [S.jsx("h1", { children: o.title }), S.jsx(DetailMetadata, { item: o }), S.jsx("div", { className: "genres", children: o.genres?.map((A) => S.jsx("span", { children: A }, A)) }), o.overview && S.jsx("p", { className: "detail-overview", children: o.overview }), S.jsx(MVDetailAssignment, { item: o }), S.jsx(Availability, { title: o }), /^tt\d+$/.test(o.id) && S.jsxs("a", { className: "imdb-rate-link", href: "https://www.imdb.com/title/" + o.id + "/", target: "_blank", rel: "noopener noreferrer", children: ["Bei IMDb bewerten", S.jsx("span", { "aria-hidden": true, children: "↗" })] })] })] })] })] })] });
+  }, [N, H]), S.jsxs(No, { narrow: true, children: [S.jsx("button", { className: "back", onClick: () => history.length > 1 ? history.back() : location.assign("/"), children: S.jsx(MVButtonLabel, { icon: "back", children: "Zurück zur Suche" }) }), S.jsxs("section", { className: "detail", children: [yl && S.jsx("p", { className: "notice", children: "Titel wird geladen …" }), Y && S.jsx(StreamfinderNotice, { error: true, children: Y }), o && S.jsxs(S.Fragment, { children: [o.backdrop && S.jsx("img", { className: "backdrop", src: o.backdrop, alt: "" }), S.jsxs("div", { className: "detail-grid", children: [S.jsx("div", { className: "detail-poster", children: o.poster && S.jsx("img", { src: o.poster, alt: "" }) }), S.jsxs("div", { className: "detail-copy", children: [S.jsx(DetailIntro, { item: o }, It(o)), S.jsx(Availability, { title: o }), /^tt\d+$/.test(o.id) && S.jsxs("a", { className: "imdb-rate-link", href: "https://www.imdb.com/title/" + o.id + "/", target: "_blank", rel: "noopener noreferrer", children: ["Bei IMDb bewerten", S.jsx("span", { "aria-hidden": true, children: "↗" })] })] })] })] })] })] });
 }
 function Sy({ onClose: T, onAuthenticated: N }) {
   const [H, o] = P.useState("login"), [R, Y] = P.useState(""), [el, yl] = P.useState(""), [U, A] = P.useState(""), [K, C] = P.useState("");
@@ -7656,7 +7656,9 @@ function py() {
 }
 const { ListTrigger, ListDialog, ListToolbar } = createListControls(P, Il, StreamfinderNotice, MVButtonLabel);
 fy.createRoot(document.getElementById("root")).render(S.jsx(P.StrictMode, { children: S.jsx(my, {}) }));
-function MVDetailAssignment({ item }) {
+function DetailIntro({ item }) {
+  const [listNames, setListNames] = P.useState([]);
+  const [revision, refreshMembership] = P.useReducer(value => value + 1, 0);
   const [user, setUser] = P.useState(undefined);
   const [dialogOpen, setDialogOpen] = P.useState(false);
   const [notice, setNotice] = P.useState(null);
@@ -7666,19 +7668,54 @@ function MVDetailAssignment({ item }) {
       .catch(error => { if (mounted) setNotice({ text: error.message, error: true }); });
     return () => { mounted = false; };
   }, []);
+  P.useEffect(() => {
+    if (user === undefined) return;
+    if (user === null) {
+      function readLocal() {
+        setListNames(Mo().some(entry => It(entry) === It(item)) ? ["Watchlist"] : []);
+      }
+      readLocal();
+      window.addEventListener("storage", readLocal);
+      return () => window.removeEventListener("storage", readLocal);
+    }
+    const controller = new AbortController();
+    Il("lists", { query: { media_id: item.id, media_type: item.type }, signal: controller.signal })
+      .then(({ lists, saved_ids, default_list_id }) => {
+        if (controller.signal.aborted) return;
+        const names = lists.filter(list => saved_ids.includes(list.id))
+          .map(list => list.id === default_list_id ? "Allgemeine Watchlist" : list.name);
+        setListNames(names);
+      })
+      .catch(error => { if (!controller.signal.aborted) setNotice({ text: error.message, error: true }); });
+    return () => controller.abort();
+  }, [user, item, revision]);
   function saveLocal() {
     try {
       const items = Mo();
       if (!items.some(entry => It(entry) === It(item))) dy([{ ...item, watched: false }, ...items]);
+      setListNames(["Watchlist"]);
       setNotice({ text: "In der Watchlist gespeichert." });
     } catch (error) {
       setNotice({ text: error.message, error: true });
     }
   }
-  return S.jsxs("div", { className: "detail-assignment", children: [
-    user && S.jsx(ListTrigger, { onClick: () => setDialogOpen(true) }),
-    user === null && S.jsx("button", { className: "primary", onClick: saveLocal, children: "In Watchlist speichern" }),
-    dialogOpen && S.jsx(ListDialog, { mode: "assign", item, onClose: () => setDialogOpen(false), onSaved: () => setNotice({ text: "Listenauswahl gespeichert." }) }),
-    notice && S.jsx(StreamfinderNotice, { error: notice.error, children: notice.text })
+  function afterSave() {
+    refreshMembership();
+    setNotice({ text: "Listenauswahl gespeichert." });
+  }
+  return S.jsxs(S.Fragment, { children: [
+    S.jsx("h1", { children: item.title }),
+    S.jsx(DetailMetadata, { item }),
+    listNames.length > 0 && S.jsxs("p", { className: "detail-saved-lists", children: [
+      "Gespeichert in: ", S.jsx("strong", { children: listNames.join(", ") })
+    ] }),
+    S.jsx("div", { className: "genres", children: item.genres?.map(genre => S.jsx("span", { children: genre }, genre)) }),
+    item.overview && S.jsx("p", { className: "detail-overview", children: item.overview }),
+    S.jsxs("div", { className: "detail-assignment", children: [
+      user && S.jsx(ListTrigger, { onClick: () => setDialogOpen(true) }),
+      user === null && S.jsx("button", { className: "primary", onClick: saveLocal, children: "In Watchlist speichern" }),
+      dialogOpen && S.jsx(ListDialog, { mode: "assign", item, onClose: () => setDialogOpen(false), onSaved: afterSave }),
+      notice && S.jsx(StreamfinderNotice, { error: notice.error, children: notice.text })
+    ] })
   ] });
 }

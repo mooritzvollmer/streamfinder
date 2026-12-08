@@ -68,7 +68,7 @@ export function Availability({ title }) {
       <p>{title.offers_unavailable ? "Die Anbieterangebote sind gerade nicht abrufbar." :
         otherOffers.length ? "Derzeit ist kein Abo-Angebot gemeldet." : "Für diesen Titel sind derzeit keine deutschen Streamingangebote gemeldet."}</p>}
     {otherOffers.length > 0 && <details className="stream-options" key={title.id}>
-      <summary>Alle Optionen <span aria-hidden="true" className="options-chevron"/></summary>
+      <summary><span className="options-show">Alle Optionen</span><span className="options-hide">Weniger anzeigen</span></summary>
       <ServiceGrid services={otherOffers}/>
     </details>}
     {title.offer_source && <p className="stream-source">Angebote von <a href={title.offer_source} target="_blank" rel="noopener noreferrer">JustWatch</a></p>}

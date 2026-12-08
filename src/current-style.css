@@ -142,6 +142,8 @@
 }
 .imdb-rate-link:hover { background: #d093ba20; color: #ffe2f2; }
 .detail-copy { min-width: 0; }
+.detail-saved-lists { margin: 8px 0; font-size: .8125rem; color: #b7c5d8; line-height: 1.5; overflow-wrap: anywhere; }
+.detail-saved-lists strong { font-weight: 500; color: #ead4e9; }
 .stream-availability { margin-top: 22px; }
 .stream-availability h2 { margin: 0 0 12px; color: #f1f5ff; font-size: 1.125rem; }
 .stream-availability ul { list-style: none; padding: 0; margin: 0; }
@@ -174,15 +176,14 @@
 .service-offer:focus-visible { outline: 2px solid #b9d8ff; outline-offset: 2px; border-radius: 4px; }
 .stream-options { margin-top: 10px; }
 .stream-options > summary {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 34px;
-  padding: 5px 11px; border: 1px solid #90c5ff42; border-radius: 8px;
-  background: #192e48; color: #d7eaff; font-size: .8125rem; cursor: pointer; list-style: none;
+  display: inline-flex; align-items: center; min-height: 30px;
+  color: #bed4f5; font-size: .8125rem; text-decoration: underline;
+  text-decoration-color: #bed4f57a; text-underline-offset: 3px; cursor: pointer; list-style: none;
 }
 .stream-options > summary::-webkit-details-marker { display: none; }
-.stream-options > summary:hover { border-color: #90c5ff80; }
+.stream-options > summary:hover { color: #f2f7ff; text-decoration-color: currentColor; }
 .stream-options > summary:focus-visible { outline: 2px solid #b9d8ff; outline-offset: 2px; }
-.options-chevron { width: 7px; height: 7px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: translateY(-2px) rotate(45deg); }
-.stream-options[open] .options-chevron { transform: translateY(2px) rotate(225deg); }
+.stream-options:not([open]) .options-hide, .stream-options[open] .options-show { display: none; }
 .stream-options > .stream-services { margin-top: 8px; }
 .stream-source { margin: 10px 0 0; font-size: .75rem; color: #9eacc2; }
 .stream-source a { color: #c6d9f6; }
