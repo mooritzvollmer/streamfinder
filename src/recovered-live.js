@@ -7562,9 +7562,10 @@ function PreviewCard({ item, onChooseLists, signedIn, saved, watchlist, onOpen, 
       S.jsxs("figure", { className: "preview-media", children: [
         S.jsx("div", { className: "poster preview-poster", children: item.poster && S.jsx("img", { src: item.poster, alt: "", loading: "lazy" }) }),
         Number.isFinite(item.rating) && item.rating >= 1 && item.rating <= 10 && S.jsxs("figcaption", { className: "preview-rating", title: "IMDb-Bewertung", children: [
-          S.jsx("span", { className: "rating-star", "aria-hidden": true, children: "★" }),
-          S.jsx("span", { className: "rating-source", children: "IMDb " }),
-          item.rating.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }), "/10"
+          S.jsx("span", { className: "rating-stars", "aria-hidden": true, style: { "--rating-fill": (item.rating * 10) + "%" }, children: "★★★★★" }),
+          S.jsxs("span", { className: "rating-score", children: [
+            "IMDb ", item.rating.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }), "/10"
+          ] })
         ] })
       ] }),
       S.jsxs("div", { className: "preview-copy", children: [

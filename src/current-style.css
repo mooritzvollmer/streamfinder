@@ -87,18 +87,30 @@
 .preview-media { align-self: start; min-width: 0; margin: 0; }
 .preview-poster { width: 100%; }
 .preview-rating {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
   margin-top: 6px;
-  color: #d6deed;
-  font-size: .75rem;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.4;
 }
-.rating-star { color: #edc681; }
-.rating-source { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.rating-stars {
+  position: relative;
+  color: #64748b;
+  font: 14px/1.1 Arial, sans-serif;
+  white-space: nowrap;
+}
+.rating-stars::before {
+  position: absolute;
+  inset: 0;
+  content: "★★★★★";
+  clip-path: inset(0 calc(100% - var(--rating-fill)) 0 0);
+  color: #edc681;
+}
+.rating-score {
+  color: #acbbcf;
+  font-size: .6875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
 .preview-poster img { display: block; }
 .preview-copy {
   display: flex;
