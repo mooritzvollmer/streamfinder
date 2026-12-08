@@ -167,7 +167,19 @@
 .preview-action:focus-visible { outline: 2px solid #b9d8ff; outline-offset: 2px; }
 .preview-action:disabled { opacity: .7; }
 @media (max-width: 560px) {
-  .preview-action { min-height: 44px; }
+  .preview-tags li { font-size: 10px; }
+  .preview-actions .preview-action {
+    min-height: 36px;
+    padding: 7px 10px;
+    gap: 4px;
+    border-radius: 8px;
+    font-size: .75rem;
+    line-height: 1.2;
+  }
+  .preview-actions .button-label { gap: 4px; }
+  .preview-actions .preview-action svg { width: 14px; height: 14px; }
+  .preview-actions .list-trigger { padding-inline-end: 12px; }
+  .preview-secondary .preview-action { padding-inline: 8px; font-size: .6875rem; }
 }
 
 .list-trigger, .listbar .list-trigger {
