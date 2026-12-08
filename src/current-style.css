@@ -142,28 +142,28 @@
 }
 .imdb-rate-link:hover { background: #d093ba20; color: #ffe2f2; }
 .detail-copy { min-width: 0; }
-.stream-availability { margin-top: 28px; }
+.stream-availability { margin-top: 22px; }
 .stream-availability h2 { margin: 0 0 12px; color: #f1f5ff; font-size: 1.125rem; }
 .stream-availability ul { list-style: none; padding: 0; margin: 0; }
-.stream-services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.stream-services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .stream-services > li {
-  min-width: 0; padding: 14px;
-  border: 1px solid #8eadd537; border-radius: 14px;
+  min-width: 0; padding: 9px 11px;
+  border: 1px solid #8eadd537; border-radius: 12px;
   background: linear-gradient(135deg, #1a263c, #111b2c 80%);
 }
-.service-heading { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; }
+.service-heading { display: flex; align-items: center; gap: 8px; padding-bottom: 6px; }
 .service-logo {
-  display: grid; place-items: center; flex: none; width: 42px; height: 42px;
+  display: grid; place-items: center; flex: none; width: 32px; height: 32px;
   overflow: hidden; border-radius: 10px; background: #27344a; color: #c3cee4;
   font-size: .875rem; font-weight: 600;
 }
 .service-logo:has(img:not([hidden])) > span, .service-logo img[hidden] { display: none; }
 .service-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.service-heading h3 { margin: 0; color: #f1f5ff; font-size: .9375rem; overflow-wrap: anywhere; }
+.service-heading h3 { margin: 0; color: #f1f5ff; font-size: .875rem; overflow-wrap: anywhere; }
 .service-offers { border-top: 1px solid #94add12e; }
 .service-offers li + li { border-top: 1px solid #94add117; }
 .service-offer {
-  display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 5px 2px;
+  display: flex; align-items: center; gap: 6px; min-height: 29px; padding: 3px 2px;
   color: #c6d9f6; font-size: .8125rem; line-height: 1.35; text-decoration: none;
 }
 .offer-terms { display: grid; flex: 1; min-width: 0; gap: 2px; }
@@ -172,6 +172,18 @@
 .offer-price { color: #f0dfc2; font-weight: 550; font-variant-numeric: tabular-nums; text-align: end; }
 .service-offer:hover .offer-terms, .service-offer:focus-visible .offer-terms { text-decoration: underline; text-underline-offset: 3px; }
 .service-offer:focus-visible { outline: 2px solid #b9d8ff; outline-offset: 2px; border-radius: 4px; }
+.stream-options { margin-top: 10px; }
+.stream-options > summary {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 34px;
+  padding: 5px 11px; border: 1px solid #90c5ff42; border-radius: 8px;
+  background: #192e48; color: #d7eaff; font-size: .8125rem; cursor: pointer; list-style: none;
+}
+.stream-options > summary::-webkit-details-marker { display: none; }
+.stream-options > summary:hover { border-color: #90c5ff80; }
+.stream-options > summary:focus-visible { outline: 2px solid #b9d8ff; outline-offset: 2px; }
+.options-chevron { width: 7px; height: 7px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: translateY(-2px) rotate(45deg); }
+.stream-options[open] .options-chevron { transform: translateY(2px) rotate(225deg); }
+.stream-options > .stream-services { margin-top: 8px; }
 .stream-source { margin: 10px 0 0; font-size: .75rem; color: #9eacc2; }
 .stream-source a { color: #c6d9f6; }
 @media (max-width: 700px) { .stream-services { grid-template-columns: minmax(0, 1fr); } }

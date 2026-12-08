@@ -11,7 +11,7 @@ function ServiceLogo({ name, url }) {
   const initials = name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase();
   return <span className="service-logo" aria-hidden="true">
     <span>{initials}</span>
-    {url && <img key={url} src={url} alt="" width="42" height="42" loading="lazy"
+    {url && <img key={url} src={url} alt="" width="32" height="32" loading="lazy"
       onError={event => { event.currentTarget.hidden = true; }}/>}
   </span>;
 }
@@ -33,25 +33,44 @@ function OfferLink({ option, provider }) {
   </a>;
 }
 
+function ServiceGrid({ services }) {
+  return <ul className="stream-services">{services.map(({ provider, options }) =>
+    <li key={provider.provider_name + provider.link}>
+      <div className="service-heading">
+        <ServiceLogo name={provider.provider_name} url={provider.logo}/>
+        <h3>{provider.provider_name}</h3>
+      </div>
+      <ul className="service-offers">{options.map(option => <li key={option.kind + "-" + (option.seasons || 0)}>
+        <OfferLink option={option} provider={provider.provider_name}/>
+      </li>)}</ul>
+    </li>
+  )}</ul>;
+}
+
 export function Availability({ title }) {
+  const subscriptions = [], otherOffers = [];
+  for (const provider of title.providers ?? []) {
+    const options = provider.options ?? (provider.offer || "").split(",").map(value => ({
+      kind: value.trim().toUpperCase(), link: provider.link
+    }));
+    const included = [], other = [];
+    for (const option of options) {
+      if (option.kind === "FLATRATE" || option.kind === "SUBSCRIPTION") included.push(option);
+      else other.push(option);
+    }
+    if (included.length) subscriptions.push({ provider, options: included });
+    if (other.length) otherOffers.push({ provider, options: other });
+  }
+
   return <section className="stream-availability" aria-labelledby="availability-heading">
     <h2 id="availability-heading">Streaming in Deutschland</h2>
-    {title.providers?.length ? <ul className="stream-services">
-      {title.providers.map(provider => {
-        const options = provider.options ?? (provider.offer || "").split(",").map(value => ({
-          kind: value.trim().toUpperCase(), link: provider.link
-        }));
-        return <li key={provider.provider_name + provider.link}>
-          <div className="service-heading">
-            <ServiceLogo name={provider.provider_name} url={provider.logo}/>
-            <h3>{provider.provider_name}</h3>
-          </div>
-          <ul className="service-offers">{options.map(option => <li key={option.kind + "-" + (option.seasons || 0)}>
-            <OfferLink option={option} provider={provider.provider_name}/>
-          </li>)}</ul>
-        </li>;
-      })}
-    </ul> : <p>{title.offers_unavailable ? "Die Anbieterangebote sind gerade nicht abrufbar." : "Für diesen Titel sind derzeit keine deutschen Streamingangebote gemeldet."}</p>}
+    {subscriptions.length > 0 ? <ServiceGrid services={subscriptions}/> :
+      <p>{title.offers_unavailable ? "Die Anbieterangebote sind gerade nicht abrufbar." :
+        otherOffers.length ? "Derzeit ist kein Abo-Angebot gemeldet." : "Für diesen Titel sind derzeit keine deutschen Streamingangebote gemeldet."}</p>}
+    {otherOffers.length > 0 && <details className="stream-options" key={title.id}>
+      <summary>Alle Optionen <span aria-hidden="true" className="options-chevron"/></summary>
+      <ServiceGrid services={otherOffers}/>
+    </details>}
     {title.offer_source && <p className="stream-source">Angebote von <a href={title.offer_source} target="_blank" rel="noopener noreferrer">JustWatch</a></p>}
   </section>;
 }
