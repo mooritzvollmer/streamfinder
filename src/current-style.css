@@ -129,12 +129,31 @@
 .detail-rating, .imdb-rate-link { display: inline-flex; align-items: center; gap: 5px; }
 .detail-rating .rating-score { font-size: .75rem; }
 .imdb-rate-link {
-  min-height: 28px;
+  margin-top: 20px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid #d093ba59;
+  border-radius: 10px;
+  background: #d093ba0e;
+  text-decoration: none;
   color: #e6bedb;
   font-size: .75rem;
   text-underline-offset: 3px;
 }
-.imdb-rate-link:hover { color: #ffe2f2; }
+.imdb-rate-link:hover { background: #d093ba20; color: #ffe2f2; }
+.detail-copy { min-width: 0; }
+.stream-availability { margin-top: 28px; }
+.stream-availability h2 { margin: 0 0 12px; color: #f1f5ff; font-size: 1.125rem; }
+.stream-availability ul { list-style: none; padding: 0; margin: 0; }
+.stream-services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.stream-services > li { padding: 12px 14px; border: 1px solid #90c5ff2e; border-radius: 12px; background: #152037; }
+.stream-services h3 { margin: 0 0 5px; font-size: .9375rem; color: #f1f5ff; overflow-wrap: anywhere; }
+.stream-services a { display: inline-block; padding-block: 4px; color: #c6d9f6; font-size: .8125rem; text-decoration: none; }
+.stream-services a:hover, .stream-services a:focus-visible { color: #fff; text-decoration: underline; }
+.stream-services a span { color: #9cadca; }
+.stream-source { margin: 10px 0 0; font-size: .75rem; color: #9eacc2; }
+.stream-source a { color: #c6d9f6; }
+@media (max-width: 700px) { .stream-services { grid-template-columns: minmax(0, 1fr); } }
 .imdb-rate-link:focus-visible { outline: 2px solid #b9d8ff; outline-offset: 3px; border-radius: 3px; }
 .preview-poster img { display: block; }
 .preview-copy {

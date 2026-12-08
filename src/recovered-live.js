@@ -1,5 +1,6 @@
 // Current PHP/session-based live application recovered on 2026-11-09.
 import "./current-style.css";
+import { Availability } from "./availability.jsx";
 import { createListControls } from "./list-dialog.jsx";
 (function() {
   const N = document.createElement("link").relList;
@@ -7599,20 +7600,14 @@ function DetailMetadata({ item }) {
   const type = item.type === "tv" ? "Serie" : "Film";
   return S.jsxs("div", { className: "detail-meta", children: [
     S.jsx("span", { className: "detail-type-tag", children: item.year ? type + " · " + item.year : type }),
-    S.jsx(ImdbRating, { rating: item.rating, detail: true }),
-    /^tt\d+$/.test(item.id) && S.jsxs("a", { className: "imdb-rate-link", href: "https://www.imdb.com/title/" + item.id + "/", target: "_blank", rel: "noopener noreferrer", children: [
-      "Bei IMDb bewerten", S.jsx("span", { "aria-hidden": true, children: "↗" })
-    ] })
+    S.jsx(ImdbRating, { rating: item.rating, detail: true })
   ] });
 }
 function ry() {
   const T = new URLSearchParams(location.search), N = T.get("type"), H = T.get("id"), [o, R] = P.useState(null), [Y, el] = P.useState(""), [yl, U] = P.useState(true);
   return P.useEffect(() => {
     Il("title", { query: { type: N, id: H } }).then((A) => R(A.title)).catch((A) => el(A.message)).finally(() => U(false));
-  }, [N, H]), S.jsxs(No, { narrow: true, children: [S.jsx("button", { className: "back", onClick: () => history.length > 1 ? history.back() : location.assign("/"), children: S.jsx(MVButtonLabel, { icon: "back", children: "Zurück zur Suche" }) }), S.jsxs("section", { className: "detail", children: [yl && S.jsx("p", { className: "notice", children: "Titel wird geladen …" }), Y && S.jsx(StreamfinderNotice, { error: true, children: Y }), o && S.jsxs(S.Fragment, { children: [o.backdrop && S.jsx("img", { className: "backdrop", src: o.backdrop, alt: "" }), S.jsxs("div", { className: "detail-grid", children: [S.jsx("div", { className: "detail-poster", children: o.poster && S.jsx("img", { src: o.poster, alt: "" }) }), S.jsxs("div", { className: "detail-copy", children: [S.jsx("h1", { children: o.title }), S.jsx(DetailMetadata, { item: o }), S.jsx("div", { className: "genres", children: o.genres?.map((A) => S.jsx("span", { children: A }, A)) }), o.overview && S.jsx("p", { className: "detail-overview", children: o.overview }), S.jsx(MVDetailAssignment, { item: o }), S.jsx(gy, { providers: o.providers })] })] })] })] })] });
-}
-function gy({ providers: T = [] }) {
-  return T.length ? S.jsxs("div", { className: "provider-groups", children: [S.jsx("h3", { children: "Verfügbar bei" }), S.jsx("div", { children: T.map((N, H) => S.jsxs("a", { className: "provider", href: N.link, target: "_blank", rel: "noreferrer", children: [S.jsx("b", { children: N.provider_name }), N.offer && S.jsx("span", { children: N.offer })] }, `${N.provider_name}-${H}`)) }), S.jsx("p", { className: "provider-note", children: "Verfügbarkeit bitte beim Anbieter prüfen." })] }) : S.jsx("p", { className: "notice", children: "Aktuell wurden keine deutschen Anbieterlinks gefunden." });
+  }, [N, H]), S.jsxs(No, { narrow: true, children: [S.jsx("button", { className: "back", onClick: () => history.length > 1 ? history.back() : location.assign("/"), children: S.jsx(MVButtonLabel, { icon: "back", children: "Zurück zur Suche" }) }), S.jsxs("section", { className: "detail", children: [yl && S.jsx("p", { className: "notice", children: "Titel wird geladen …" }), Y && S.jsx(StreamfinderNotice, { error: true, children: Y }), o && S.jsxs(S.Fragment, { children: [o.backdrop && S.jsx("img", { className: "backdrop", src: o.backdrop, alt: "" }), S.jsxs("div", { className: "detail-grid", children: [S.jsx("div", { className: "detail-poster", children: o.poster && S.jsx("img", { src: o.poster, alt: "" }) }), S.jsxs("div", { className: "detail-copy", children: [S.jsx("h1", { children: o.title }), S.jsx(DetailMetadata, { item: o }), S.jsx("div", { className: "genres", children: o.genres?.map((A) => S.jsx("span", { children: A }, A)) }), o.overview && S.jsx("p", { className: "detail-overview", children: o.overview }), S.jsx(MVDetailAssignment, { item: o }), S.jsx(Availability, { title: o }), /^tt\d+$/.test(o.id) && S.jsxs("a", { className: "imdb-rate-link", href: "https://www.imdb.com/title/" + o.id + "/", target: "_blank", rel: "noopener noreferrer", children: ["Bei IMDb bewerten", S.jsx("span", { "aria-hidden": true, children: "↗" })] })] })] })] })] })] });
 }
 function Sy({ onClose: T, onAuthenticated: N }) {
   const [H, o] = P.useState("login"), [R, Y] = P.useState(""), [el, yl] = P.useState(""), [U, A] = P.useState(""), [K, C] = P.useState("");
@@ -7632,7 +7627,7 @@ function No({ children: T, narrow: N }) {
   return P.useEffect(() => {
     Il("stats").then((R) => o(R.users)).catch(() => {
     });
-  }, []), S.jsxs("main", { className: N ? "page narrow" : "page", children: [S.jsx(by, {}), T, S.jsxs("footer", { children: [S.jsxs("div", { children: [S.jsx("img", { src: "/logo/mv_logo.svg", alt: "" }), S.jsx("b", { children: "StreamFinder" })] }), S.jsxs("nav", { children: [S.jsx("a", { href: "https://moritzvollmer.de/", children: "Portfolio" }), S.jsx("a", { href: "https://moritzvollmer.de/impressum/", children: "Impressum" }), S.jsx("a", { href: "https://moritzvollmer.de/datenschutz/", children: "Datenschutz" })] }), H !== null && S.jsxs("p", { className: "user-count", children: [H.toLocaleString("de-DE"), " registrierte Nutzer:innen"] }), S.jsx("p", { children: "Datenquellen: IMDb, Cinemeta und WatchHub. Anbieterinformationen können sich kurzfristig ändern." })] })] });
+  }, []), S.jsxs("main", { className: N ? "page narrow" : "page", children: [S.jsx(by, {}), T, S.jsxs("footer", { children: [S.jsxs("div", { children: [S.jsx("img", { src: "/logo/mv_logo.svg", alt: "" }), S.jsx("b", { children: "StreamFinder" })] }), S.jsxs("nav", { children: [S.jsx("a", { href: "https://moritzvollmer.de/", children: "Portfolio" }), S.jsx("a", { href: "https://moritzvollmer.de/impressum/", children: "Impressum" }), S.jsx("a", { href: "https://moritzvollmer.de/datenschutz/", children: "Datenschutz" })] }), H !== null && S.jsxs("p", { className: "user-count", children: [H.toLocaleString("de-DE"), " registrierte Nutzer:innen"] }), S.jsx("p", { children: "Datenquellen: IMDb, Cinemeta, JustWatch und WatchHub. Anbieterinformationen können sich kurzfristig ändern." })] })] });
 }
 function by() {
   const [T, N] = P.useState({ x: 0, y: 0, interactive: false, ready: false });

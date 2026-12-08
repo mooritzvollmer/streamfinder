@@ -420,20 +420,75 @@ if ($action === 'search') {
     respond(['results' => localize_entries($results)]);
 }
 
+function stream_availability(string $id, string $type, string $title): array {
+    $key = 'sf_offers_de_v1_'.$type.'_'.$id;
+    $cached = cache_read($key);
+    if (is_array($cached)) return $cached;
+    $query = <<<'GQL'
+query GermanOffers($title: String!, $types: [ObjectType!]!) {
+  popularTitles(country: DE, first: 10, filter: {searchQuery: $title, objectTypes: $types}) {
+    edges { node { ... on MovieOrShow {
+      content(country: DE, language: de) { fullPath externalIds { imdbId } }
+      offers(country: DE, platform: WEB) {
+        monetizationType presentationType retailPrice(language: de) currency elementCount
+        standardWebURL package { clearName }
+      }
+    } } }
+  }
+}
+GQL;
+    $response = fetch_json('https://apis.justwatch.com/graphql', [
+        'query'=>$query, 'variables'=>['title'=>$title, 'types'=>[$type === 'tv' ? 'SHOW' : 'MOVIE']]
+    ], ['Content-Type: application/json']);
+    foreach ($response['data']['popularTitles']['edges'] ?? [] as $edge) {
+        $node = $edge['node'];
+        if (($node['content']['externalIds']['imdbId'] ?? null) !== $id || !is_array($node['offers'] ?? null)) continue;
+        $offers = [];
+        foreach ($node['offers'] as $row) {
+            if (!in_array($row['presentationType'], ['SD','HD','_4K'], true)) continue;
+            $name = $row['package']['clearName'] ?? '';
+            $link = $row['standardWebURL'] ?? '';
+            if ($name === '' || !preg_match('~^https?://~i', $link)) continue;
+            $kind = $row['monetizationType'];
+            $cents = null;
+            if ($row['currency'] === 'EUR' && preg_match('/^(\d[\d.]*)[,]([0-9]{2})\s*€/u', trim((string)$row['retailPrice']), $price)) {
+                $cents = (int)str_replace('.', '', $price[1]) * 100 + (int)$price[2];
+            }
+            $seasons = $type === 'tv' ? (int)$row['elementCount'] : 0;
+            $offer_key = $kind.'-'.$seasons;
+            $existing = $offers[$name][$offer_key] ?? null;
+            if (!$existing || ($cents !== null && ($existing['cents'] === null || $cents < $existing['cents']))) {
+                $offers[$name][$offer_key] = ['kind'=>$kind, 'cents'=>$cents, 'seasons'=>$seasons, 'link'=>$link];
+            }
+        }
+        $providers = [];
+        foreach ($offers as $name=>$options) {
+            $options = array_values($options);
+            $providers[] = ['provider_name'=>$name, 'link'=>$options[0]['link'], 'offer'=>implode(', ', array_unique(array_column($options,'kind'))), 'options'=>$options];
+        }
+        $result = ['providers'=>$providers, 'offer_source'=>'https://www.justwatch.com'.$node['content']['fullPath']];
+        cache_write($key, $result, 900);
+        return $result;
+    }
+
+    $streams = fetch_json('https://watchhub.strem.io/stream/'.($type === 'tv' ? 'series' : 'movie').'/'.$id.'.json');
+    $providers = [];
+    foreach ($streams['streams'] ?? [] as $stream) {
+        if (empty($stream['name']) || !preg_match('~^https?://~i', $stream['externalUrl'] ?? '')) continue;
+        $providers[] = ['provider_name'=>$stream['name'], 'offer'=>$stream['title'] ?? '', 'link'=>$stream['externalUrl']];
+    }
+    return ['providers'=>$providers, 'offers_unavailable'=>!is_array($streams['streams'] ?? null)];
+}
+
 if ($action === 'title') {
     $id = clean_name($_GET['id'] ?? '', 32); $type = ($_GET['type'] ?? '') === 'tv' ? 'tv' : 'movie';
     if (!preg_match('/^tt\d+$/', $id)) respond(['error' => 'Ungültiger Titel.'], 422);
     $stremio_type = $type === 'tv' ? 'series' : 'movie';
     $meta_json = remote_json("https://v3-cinemeta.strem.io/meta/$stremio_type/$id.json");
     $meta = $meta_json['meta'] ?? [];
-    $streams_json = remote_json("https://watchhub.strem.io/stream/$stremio_type/$id.json");
-    $providers = [];
-    foreach (($streams_json['streams'] ?? []) as $stream) {
-        if (empty($stream['name']) || empty($stream['externalUrl'])) continue;
-        $providers[] = ['provider_name'=>(string)$stream['name'],'offer'=>(string)($stream['title']??''),'link'=>(string)$stream['externalUrl']];
-    }
-    $localized = localize_entries([['id'=>$id,'type'=>$type,'title'=>(string)($meta['name']??$id),'year'=>substr((string)($meta['releaseInfo']??$meta['released']??''),0,4),'poster'=>$meta['poster']??null,'backdrop'=>!empty($meta['background'])?$meta['background']:null,'overview'=>(string)($meta['description']??''),'genres'=>array_values($meta['genre']??[]),'providers'=>$providers]]);
-    respond(['title'=>$localized[0]]);
+    $localized = localize_entries([['id'=>$id,'type'=>$type,'title'=>(string)($meta['name']??$id),'year'=>substr((string)($meta['releaseInfo']??$meta['released']??''),0,4),'poster'=>$meta['poster']??null,'backdrop'=>!empty($meta['background'])?$meta['background']:null,'overview'=>(string)($meta['description']??''),'genres'=>array_values($meta['genre']??[])]]);
+    $entry = $localized[0];
+    respond(['title'=>$entry + stream_availability($id, $type, $entry['title'])]);
 }
 
 if ($action === 'stats') {
