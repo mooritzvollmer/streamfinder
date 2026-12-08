@@ -268,11 +268,23 @@ if ($action === 'lists' && $method === 'GET') {
         $saved_ids = array_map('intval', statement('SELECT list_id FROM wp_streamfinder_items WHERE user_id=? AND media_id=? AND media_type=?',
             [$user_id,clean_name($_GET['media_id'],32),$_GET['media_type'] === 'tv' ? 'tv' : 'movie'])->fetchAll(PDO::FETCH_COLUMN));
     }
-    $title_count = (int) statement(
-        'SELECT COUNT(*) FROM (SELECT DISTINCT media_type, media_id FROM wp_streamfinder_items WHERE user_id=?)',
-        [$user_id]
-    )->fetchColumn();
-    respond(['lists' => $lists, 'default_list_id' => ensure_default_list($user_id), 'saved_ids' => $saved_ids, 'title_count' => $title_count]);
+    $summary = [];
+    if (($_GET['include'] ?? '') === 'assignment_counts') {
+        $rows = statement('SELECT media_type, media_id, COUNT(DISTINCT list_id) AS list_count
+            FROM wp_streamfinder_items WHERE user_id=? GROUP BY media_type, media_id', [$user_id]);
+        $counts = [];
+        foreach ($rows as $row) {
+            $counts[$row['media_type'].'-'.$row['media_id']] = (int) $row['list_count'];
+        }
+        $summary['assignment_counts'] = (object) $counts;
+        $title_count = count($counts);
+    } else {
+        $title_count = (int) statement(
+            'SELECT COUNT(*) FROM (SELECT DISTINCT media_type, media_id FROM wp_streamfinder_items WHERE user_id=?)',
+            [$user_id]
+        )->fetchColumn();
+    }
+    respond(['lists' => $lists, 'default_list_id' => ensure_default_list($user_id), 'saved_ids' => $saved_ids, 'title_count' => $title_count] + $summary);
 }
 
 if ($action === 'lists' && $method === 'POST') {

@@ -162,6 +162,20 @@
   background: #192e48; color: #d7eaff; font: inherit; font-size: .8125rem;
   font-weight: 500; text-decoration: none; cursor: pointer;
 }
+.preview-actions .preview-action:not(.preview-remove) > span:not(.button-label),
+.preview-actions .button-label > span {
+  text-box: trim-both cap alphabetic;
+}
+@media (hover: hover) {
+  .preview-card:hover:not(:has(button:hover)) .preview-details {
+    border-color: #dfb4ef;
+    background: linear-gradient(115deg, #714b84, #455d88);
+  }
+}
+.preview-details:focus-visible {
+  border-color: #dfb4ef;
+  background: linear-gradient(115deg, #714b84, #455d88);
+}
 .preview-details {
   border-color: #bda2ec88;
   background: linear-gradient(115deg, #513963, #34496d);
