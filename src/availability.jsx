@@ -7,13 +7,30 @@ const offerLabels = {
 };
 const euro = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
 
-function offerLabel({ kind, cents, seasons }) {
-  let label = offerLabels[kind] || "Angebot beim Anbieter prüfen";
-  if (kind === "BUY" || kind === "RENT") {
-    label += Number.isInteger(cents) ? " ab " + euro.format(cents / 100) : " · Preis beim Anbieter";
-  }
-  if (seasons > 0) label += " · " + seasons + (seasons === 1 ? " Staffel" : " Staffeln");
-  return label;
+function ServiceLogo({ name, url }) {
+  const initials = name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase();
+  return <span className="service-logo" aria-hidden="true">
+    <span>{initials}</span>
+    {url && <img key={url} src={url} alt="" width="42" height="42" loading="lazy"
+      onError={event => { event.currentTarget.hidden = true; }}/>}
+  </span>;
+}
+
+function OfferLink({ option, provider }) {
+  const { kind, cents, seasons, link } = option;
+  const label = offerLabels[kind] || "Angebot beim Anbieter prüfen";
+  const paid = kind === "BUY" || kind === "RENT";
+  const price = paid ? (Number.isInteger(cents) ? "ab " + euro.format(cents / 100) : "Preis beim Anbieter") : "";
+  const coverage = seasons > 0 ? seasons + (seasons === 1 ? " Staffel" : " Staffeln") : "";
+  return <a className="service-offer" href={link} target="_blank" rel="noopener noreferrer"
+    aria-label={[provider, label, price, coverage].filter(Boolean).join(" · ")}>
+    <span className="offer-terms">
+      <span className={["FLATRATE", "SUBSCRIPTION", "FREE", "ADS"].includes(kind) ? "offer-included" : undefined}>{label}</span>
+      {coverage && <small>{coverage}</small>}
+    </span>
+    {price && <span className="offer-price">{price}</span>}
+    <span className="offer-arrow" aria-hidden="true">↗</span>
+  </a>;
 }
 
 export function Availability({ title }) {
@@ -25,12 +42,12 @@ export function Availability({ title }) {
           kind: value.trim().toUpperCase(), link: provider.link
         }));
         return <li key={provider.provider_name + provider.link}>
-          <h3>{provider.provider_name}</h3>
-          <ul>{options.map(option => <li key={option.kind + "-" + (option.seasons || 0)}>
-            <a href={option.link} target="_blank" rel="noopener noreferrer"
-              aria-label={provider.provider_name + " – " + offerLabel(option)}>
-              {offerLabel(option)} <span aria-hidden="true">↗</span>
-            </a>
+          <div className="service-heading">
+            <ServiceLogo name={provider.provider_name} url={provider.logo}/>
+            <h3>{provider.provider_name}</h3>
+          </div>
+          <ul className="service-offers">{options.map(option => <li key={option.kind + "-" + (option.seasons || 0)}>
+            <OfferLink option={option} provider={provider.provider_name}/>
           </li>)}</ul>
         </li>;
       })}

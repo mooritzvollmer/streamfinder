@@ -421,7 +421,7 @@ if ($action === 'search') {
 }
 
 function stream_availability(string $id, string $type, string $title): array {
-    $key = 'sf_offers_de_v1_'.$type.'_'.$id;
+    $key = 'sf_offers_de_v2_'.$type.'_'.$id;
     $cached = cache_read($key);
     if (is_array($cached)) return $cached;
     $query = <<<'GQL'
@@ -431,7 +431,7 @@ query GermanOffers($title: String!, $types: [ObjectType!]!) {
       content(country: DE, language: de) { fullPath externalIds { imdbId } }
       offers(country: DE, platform: WEB) {
         monetizationType presentationType retailPrice(language: de) currency elementCount
-        standardWebURL package { clearName }
+        standardWebURL package { clearName icon(profile: S100) }
       }
     } } }
   }
@@ -444,11 +444,16 @@ GQL;
         $node = $edge['node'];
         if (($node['content']['externalIds']['imdbId'] ?? null) !== $id || !is_array($node['offers'] ?? null)) continue;
         $offers = [];
+        $logos = [];
         foreach ($node['offers'] as $row) {
             if (!in_array($row['presentationType'], ['SD','HD','_4K'], true)) continue;
             $name = $row['package']['clearName'] ?? '';
             $link = $row['standardWebURL'] ?? '';
             if ($name === '' || !preg_match('~^https?://~i', $link)) continue;
+            $icon = $row['package']['icon'] ?? '';
+            if (strpos($icon, '/icon/') === 0) {
+                $logos[$name] = 'https://images.justwatch.com'.str_replace('{format}', 'webp', $icon);
+            }
             $kind = $row['monetizationType'];
             $cents = null;
             if ($row['currency'] === 'EUR' && preg_match('/^(\d[\d.]*)[,]([0-9]{2})\s*€/u', trim((string)$row['retailPrice']), $price)) {
@@ -464,7 +469,7 @@ GQL;
         $providers = [];
         foreach ($offers as $name=>$options) {
             $options = array_values($options);
-            $providers[] = ['provider_name'=>$name, 'link'=>$options[0]['link'], 'offer'=>implode(', ', array_unique(array_column($options,'kind'))), 'options'=>$options];
+            $providers[] = ['provider_name'=>$name, 'logo'=>$logos[$name] ?? null, 'link'=>$options[0]['link'], 'offer'=>implode(', ', array_unique(array_column($options,'kind'))), 'options'=>$options];
         }
         $result = ['providers'=>$providers, 'offer_source'=>'https://www.justwatch.com'.$node['content']['fullPath']];
         cache_write($key, $result, 900);

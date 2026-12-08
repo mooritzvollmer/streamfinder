@@ -146,11 +146,32 @@
 .stream-availability h2 { margin: 0 0 12px; color: #f1f5ff; font-size: 1.125rem; }
 .stream-availability ul { list-style: none; padding: 0; margin: 0; }
 .stream-services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.stream-services > li { padding: 12px 14px; border: 1px solid #90c5ff2e; border-radius: 12px; background: #152037; }
-.stream-services h3 { margin: 0 0 5px; font-size: .9375rem; color: #f1f5ff; overflow-wrap: anywhere; }
-.stream-services a { display: inline-block; padding-block: 4px; color: #c6d9f6; font-size: .8125rem; text-decoration: none; }
-.stream-services a:hover, .stream-services a:focus-visible { color: #fff; text-decoration: underline; }
-.stream-services a span { color: #9cadca; }
+.stream-services > li {
+  min-width: 0; padding: 14px;
+  border: 1px solid #8eadd537; border-radius: 14px;
+  background: linear-gradient(135deg, #1a263c, #111b2c 80%);
+}
+.service-heading { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; }
+.service-logo {
+  display: grid; place-items: center; flex: none; width: 42px; height: 42px;
+  overflow: hidden; border-radius: 10px; background: #27344a; color: #c3cee4;
+  font-size: .875rem; font-weight: 600;
+}
+.service-logo:has(img:not([hidden])) > span, .service-logo img[hidden] { display: none; }
+.service-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.service-heading h3 { margin: 0; color: #f1f5ff; font-size: .9375rem; overflow-wrap: anywhere; }
+.service-offers { border-top: 1px solid #94add12e; }
+.service-offers li + li { border-top: 1px solid #94add117; }
+.service-offer {
+  display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 5px 2px;
+  color: #c6d9f6; font-size: .8125rem; line-height: 1.35; text-decoration: none;
+}
+.offer-terms { display: grid; flex: 1; min-width: 0; gap: 2px; }
+.offer-included { color: #a4dec9; }
+.offer-terms small, .offer-arrow { color: #a5b4cb; }
+.offer-price { color: #f0dfc2; font-weight: 550; font-variant-numeric: tabular-nums; text-align: end; }
+.service-offer:hover .offer-terms, .service-offer:focus-visible .offer-terms { text-decoration: underline; text-underline-offset: 3px; }
+.service-offer:focus-visible { outline: 2px solid #b9d8ff; outline-offset: 2px; border-radius: 4px; }
 .stream-source { margin: 10px 0 0; font-size: .75rem; color: #9eacc2; }
 .stream-source a { color: #c6d9f6; }
 @media (max-width: 700px) { .stream-services { grid-template-columns: minmax(0, 1fr); } }
