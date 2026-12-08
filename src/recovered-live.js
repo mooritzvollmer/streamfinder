@@ -7546,6 +7546,15 @@ function yy() {
   };
   return S.jsxs(No, { children: [S.jsx(vy, { user: il, onLogin: () => xl(true), onLogout: tt }), dialog && il && S.jsx(ListDialog, { ...dialog, activeId: J, onClose: () => setDialog(null), onSaved: afterListSave, onBrowse: id => { bl(id); R("watchlist"); } }), mt && S.jsx(Sy, { onClose: () => xl(false), onAuthenticated: Pl }), S.jsxs("section", { className: "hero-grid", children: [S.jsxs("div", { className: "intro", children: [S.jsx("p", { className: "eyebrow", children: "Streamen, leihen, kaufen" }), S.jsxs("h1", { children: ["Was willst du ", S.jsx("em", { children: "heute" }), " sehen?"] }), S.jsx("p", { children: il ? `Organisiere Filme und Serien in beliebig vielen benannten Listen. Aktuell geöffnet: ${C.find((_) => _.id === J)?.name || "Watchlist"}.` : "Finde Filme und Serien und speichere deine Watchlist lokal. Mit einem Account kannst du mehrere benannte Listen geräteübergreifend verwalten." })] }), S.jsxs("div", { className: "panel", children: [S.jsxs("div", { className: "tabs", "data-selection": o === "watchlist" ? "watchlist" : "search", children: [S.jsx("button", { className: o === "search" ? "active" : "", "aria-pressed": o === "search", onClick: () => R("search"), children: S.jsx(MVButtonLabel, { icon: "search", children: "Suchen" }) }), S.jsxs("button", { className: o === "watchlist" ? "active" : "", "aria-pressed": o === "watchlist", onClick: () => R("watchlist"), children: [S.jsx(MVButtonLabel, { icon: il ? "lists" : "watchlist", children: il ? "Listen" : "Watchlist" }), totalTitles != null && S.jsx("b", { title: totalTitles + " Titel insgesamt", children: S.jsx("span", { className: "watchlist-count-value", children: totalTitles }) })] })] }), il && o === "watchlist" && S.jsx(ListToolbar, { list: currentList, count: z, onBrowse: () => setDialog({ mode: "browse" }), onCreate: () => setDialog({ mode: "create" }), onRename: xt, onDelete: _t, canDelete: C.length > 1 }, J), o === "search" && S.jsx(SearchField, { value: N, onChange: H, canClear: Boolean(N.trim()) && searchPhase !== "idle" }), S.jsx("div", { className: "filters", "data-filter": Y, children: [["all", "Alle"], ["movie", "Filme"], ["tv", "Serien"]].map(([_, f]) => S.jsx("button", { className: Y === _ ? "active" : "", "aria-pressed": Y === _, onClick: () => el(_), children: f }, _)) }), notice && S.jsx(StreamfinderNotice, { error: notice.error, children: notice.text }), busy && S.jsx("p", { className: "notice", children: "Lädt …" }), S.jsxs("div", { className: "cards", children: [M.map((_) => S.jsx(PreviewCard, { item: _, listCount: listSummary?.counts?.[It(_)] || 0, onChooseLists: () => setDialog({ mode: "assign", item: _ }), signedIn: Boolean(il), saved: G.has(It(_)), watchlist: o === "watchlist", onOpen: () => ul(_), onAdd: () => saveLocal(_), onRemove: () => Pt(_), onWatched: () => yt(_) }, It(_))), !busy && !notice?.error && !M.length && (o === "watchlist" || N.trim()) && S.jsx("p", { className: "notice", children: o === "watchlist" ? "Diese Liste ist leer." : "Keine Treffer gefunden." })] })] })] })] });
 }
+function ImdbRating({ rating, detail = false }) {
+  if (!Number.isFinite(rating) || rating < 1 || rating > 10) return null;
+  return S.jsxs(detail ? "span" : "figcaption", { className: detail ? "detail-rating" : "preview-rating", title: "IMDb-Bewertung", children: [
+    S.jsx("span", { className: "rating-stars", "aria-hidden": true, style: { "--rating-fill": (rating * 10) + "%" }, children: "★★★★★" }),
+    S.jsxs("span", { className: "rating-score", children: [
+      "IMDb ", rating.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }), "/10"
+    ] })
+  ] });
+}
 function PreviewCard({ item, listCount, onChooseLists, signedIn, saved, watchlist, onOpen, onAdd, onRemove, onWatched }) {
   const listLabel = listCount ? `In ${listCount} ${listCount === 1 ? "Liste" : "Listen"}` : "Liste auswählen";
   const genres = [...new Set(item.genres || [])];
@@ -7565,12 +7574,7 @@ function PreviewCard({ item, listCount, onChooseLists, signedIn, saved, watchlis
     children: [
       S.jsxs("figure", { className: "preview-media", children: [
         S.jsx("div", { className: "poster preview-poster", children: item.poster && S.jsx("img", { src: item.poster, alt: "", loading: "lazy" }) }),
-        Number.isFinite(item.rating) && item.rating >= 1 && item.rating <= 10 && S.jsxs("figcaption", { className: "preview-rating", title: "IMDb-Bewertung", children: [
-          S.jsx("span", { className: "rating-stars", "aria-hidden": true, style: { "--rating-fill": (item.rating * 10) + "%" }, children: "★★★★★" }),
-          S.jsxs("span", { className: "rating-score", children: [
-            "IMDb ", item.rating.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }), "/10"
-          ] })
-        ] })
+        S.jsx(ImdbRating, { rating: item.rating })
       ] }),
       S.jsxs("div", { className: "preview-copy", children: [
         S.jsx("h3", { children: item.title }),
@@ -7591,11 +7595,21 @@ function PreviewCard({ item, listCount, onChooseLists, signedIn, saved, watchlis
       ] })
     ] });
 }
+function DetailMetadata({ item }) {
+  const type = item.type === "tv" ? "Serie" : "Film";
+  return S.jsxs("div", { className: "detail-meta", children: [
+    S.jsx("span", { className: "detail-type-tag", children: item.year ? type + " · " + item.year : type }),
+    S.jsx(ImdbRating, { rating: item.rating, detail: true }),
+    /^tt\d+$/.test(item.id) && S.jsxs("a", { className: "imdb-rate-link", href: "https://www.imdb.com/title/" + item.id + "/", target: "_blank", rel: "noopener noreferrer", children: [
+      "Bei IMDb bewerten", S.jsx("span", { "aria-hidden": true, children: "↗" })
+    ] })
+  ] });
+}
 function ry() {
   const T = new URLSearchParams(location.search), N = T.get("type"), H = T.get("id"), [o, R] = P.useState(null), [Y, el] = P.useState(""), [yl, U] = P.useState(true);
   return P.useEffect(() => {
     Il("title", { query: { type: N, id: H } }).then((A) => R(A.title)).catch((A) => el(A.message)).finally(() => U(false));
-  }, [N, H]), S.jsxs(No, { narrow: true, children: [S.jsx("button", { className: "back", onClick: () => history.length > 1 ? history.back() : location.assign("/"), children: S.jsx(MVButtonLabel, { icon: "back", children: "Zurück zur Suche" }) }), S.jsxs("section", { className: "detail", children: [yl && S.jsx("p", { className: "notice", children: "Titel wird geladen …" }), Y && S.jsx(StreamfinderNotice, { error: true, children: Y }), o && S.jsxs(S.Fragment, { children: [o.backdrop && S.jsx("img", { className: "backdrop", src: o.backdrop, alt: "" }), S.jsxs("div", { className: "detail-grid", children: [S.jsx("div", { className: "detail-poster", children: o.poster && S.jsx("img", { src: o.poster, alt: "" }) }), S.jsxs("div", { className: "detail-copy", children: [S.jsxs("p", { className: "eyebrow", children: [o.type === "movie" ? "Film" : "Serie", " · ", o.year || "Unbekannt"] }), S.jsx("h1", { children: o.title }), S.jsx("div", { className: "genres", children: o.genres?.map((A) => S.jsx("span", { children: A }, A)) }), o.overview && S.jsx("p", { className: "detail-overview", children: o.overview }), S.jsx(MVDetailAssignment, { item: o }), S.jsx(gy, { providers: o.providers })] })] })] })] })] });
+  }, [N, H]), S.jsxs(No, { narrow: true, children: [S.jsx("button", { className: "back", onClick: () => history.length > 1 ? history.back() : location.assign("/"), children: S.jsx(MVButtonLabel, { icon: "back", children: "Zurück zur Suche" }) }), S.jsxs("section", { className: "detail", children: [yl && S.jsx("p", { className: "notice", children: "Titel wird geladen …" }), Y && S.jsx(StreamfinderNotice, { error: true, children: Y }), o && S.jsxs(S.Fragment, { children: [o.backdrop && S.jsx("img", { className: "backdrop", src: o.backdrop, alt: "" }), S.jsxs("div", { className: "detail-grid", children: [S.jsx("div", { className: "detail-poster", children: o.poster && S.jsx("img", { src: o.poster, alt: "" }) }), S.jsxs("div", { className: "detail-copy", children: [S.jsx("h1", { children: o.title }), S.jsx(DetailMetadata, { item: o }), S.jsx("div", { className: "genres", children: o.genres?.map((A) => S.jsx("span", { children: A }, A)) }), o.overview && S.jsx("p", { className: "detail-overview", children: o.overview }), S.jsx(MVDetailAssignment, { item: o }), S.jsx(gy, { providers: o.providers })] })] })] })] })] });
 }
 function gy({ providers: T = [] }) {
   return T.length ? S.jsxs("div", { className: "provider-groups", children: [S.jsx("h3", { children: "Verfügbar bei" }), S.jsx("div", { children: T.map((N, H) => S.jsxs("a", { className: "provider", href: N.link, target: "_blank", rel: "noreferrer", children: [S.jsx("b", { children: N.provider_name }), N.offer && S.jsx("span", { children: N.offer })] }, `${N.provider_name}-${H}`)) }), S.jsx("p", { className: "provider-note", children: "Verfügbarkeit bitte beim Anbieter prüfen." })] }) : S.jsx("p", { className: "notice", children: "Aktuell wurden keine deutschen Anbieterlinks gefunden." });
