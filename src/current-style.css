@@ -141,6 +141,8 @@
   border: 1px solid #90c5ff26; border-radius: 999px;
   padding: 2px 7px; color: #bed0e6; background: #90c5ff0b; font-size: 10px;
 }
+/* Align the visible 10px lettering with the center of the pill. */
+.preview-tags li > span { position: relative; top: -1px; }
 @media (width > 560px) {
   .preview-tags li { display: grid; place-items: center; }
   .preview-tags li::before, .preview-tags li > span { grid-area: 1 / 1; }
