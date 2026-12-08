@@ -70,6 +70,11 @@ export function createListControls(React, api, Notice, IconLabel) {
     const [attempt, retry] = useState(0);
     const noun = item?.type === "tv" ? "Serie" : "Film";
 
+    const savedIds = data?.saved_ids ?? [];
+    const addedIds = selected.filter(id => !savedIds.includes(id));
+    const removedIds = savedIds.filter(id => !selected.includes(id));
+    const canSave = page === "name" ? Boolean(name.trim()) : addedIds.length > 0 || removedIds.length > 0;
+
     useEffect(() => {
       const element = dialog.current;
       element.showModal();
@@ -83,21 +88,24 @@ export function createListControls(React, api, Notice, IconLabel) {
       const controller = new AbortController();
       const query = item ? { media_id: item.id, media_type: item.type } : {};
       api("lists", { query, signal: controller.signal }).then(result => {
-        if (!controller.signal.aborted) setData(result);
+        if (!controller.signal.aborted) {
+          setData(result);
+          setSelected(result.saved_ids ?? []);
+        }
       }).catch(e => { if (!controller.signal.aborted) setError(e.message); });
       return () => controller.abort();
     }, [item, mode, attempt]);
 
     async function save(event) {
       event.preventDefault();
-      if (saving) return;
+      if (saving || !canSave) return;
       setSaving(true);
       setError("");
       let result;
       try {
         if (item) {
           result = await api("assignment", { method: "POST", body: {
-            list_ids: selected, new_name: page === "name" ? name.trim() : null,
+            list_ids: addedIds, remove_list_ids: removedIds, new_name: page === "name" ? name.trim() : null,
             media_id: item.id, media_type: item.type, title: item.title,
             year: item.year, poster: item.poster, overview: item.overview
           } });
@@ -133,11 +141,11 @@ export function createListControls(React, api, Notice, IconLabel) {
                 <span className="dialog-choice-name">{label}</span>
                 {count}
               </button>;
-              const alreadySaved = data.saved_ids.includes(list.id);
+              const checked = selected.includes(list.id);
               return <label key={list.id} className="dialog-choice">
-                <input type="checkbox" checked={alreadySaved || selected.includes(list.id)} disabled={saving || alreadySaved}
+                <input type="checkbox" checked={checked} disabled={saving}
                   onChange={event => setSelected(event.target.checked ? [...selected, list.id] : selected.filter(id => id !== list.id))}/>
-                <span className="dialog-choice-name">{label}</span>{alreadySaved && <small>Gespeichert</small>}
+                <span className="dialog-choice-name">{label}</span>{checked && savedIds.includes(list.id) && <small>Gespeichert</small>}
                 {count}
               </label>;
             })}
@@ -149,8 +157,8 @@ export function createListControls(React, api, Notice, IconLabel) {
         <div className="dialog-footer">
           {page === "name" && mode !== "create" && <button type="button" disabled={saving} onClick={() => { setError(""); setPage("pick"); }}>Zurück</button>}
           {(page === "name" || mode === "assign") && <button className="dialog-submit" type="submit"
-            disabled={saving || (page === "name" ? !name.trim() : !selected.length)}>
-            {saving ? "Wird gespeichert …" : page === "name" ? (item ? "Liste speichern und " + noun + " hinzufügen" : "Liste speichern") : noun + " hinzufügen"}
+            disabled={saving || !canSave}>
+            {saving ? "Wird gespeichert …" : page === "name" ? (item ? "Liste speichern und " + noun + " hinzufügen" : "Liste speichern") : removedIds.length ? "Änderungen speichern" : noun + " hinzufügen"}
           </button>}
         </div>
       </form>

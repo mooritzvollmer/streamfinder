@@ -325,24 +325,32 @@ if ($action === 'items' && $method === 'GET') {
     respond(['items' => localize_entries($items, 'media_id')]);
 }
 
+function assignment_list_ids($value): array {
+    if (!is_array($value)) respond(['error'=>'Ungültige Listenauswahl.'], 422);
+    foreach ($value as $id) {
+        if (!is_int($id) || $id < 1) respond(['error'=>'Ungültige Listenauswahl.'], 422);
+    }
+    return array_unique($value);
+}
+
 if ($action === 'assignment' && $method === 'POST') {
     $user_id = require_user();
     $input = body();
-    $raw_ids = $input['list_ids'] ?? [];
-    if (!is_array($raw_ids)) respond(['error'=>'Ungültige Listenauswahl.'], 422);
-    foreach ($raw_ids as $id) {
-        if (!is_int($id) || $id < 1) respond(['error'=>'Ungültige Listenauswahl.'], 422);
+    $ids = assignment_list_ids($input['list_ids'] ?? []);
+    $remove_ids = assignment_list_ids($input['remove_list_ids'] ?? []);
+    if (array_intersect($ids, $remove_ids)) respond(['error'=>'Widersprüchliche Listenauswahl.'], 422);
+    if ($remove_ids && !in_array($input['media_type'] ?? '', ['movie','tv'], true)) {
+        respond(['error'=>'Ungültiger Titeltyp.'], 422);
     }
-    $ids = array_unique($raw_ids);
     $create = isset($input['new_name']);
-    if (!$create && !$ids) respond(['error'=>'Bitte wähle eine Liste aus.'], 422);
+    if (!$create && !$ids && !$remove_ids) respond(['error'=>'Bitte wähle eine Liste aus.'], 422);
     $name = $create ? validated_list_name($input['new_name']) : '';
     if (!clean_name($input['media_id'] ?? '',32) || !clean_name($input['title'] ?? '',255)) {
         respond(['error'=>'Titel ist unvollständig.'], 422);
     }
     $db = streamfinder_db();
     $db->beginTransaction();
-    foreach ($ids as $id) {
+    foreach (array_merge($ids, $remove_ids) as $id) {
         if (!owned_list($id, $user_id)) {
             $db->rollBack();
             respond(['error'=>'Liste nicht gefunden.'], 404);
@@ -359,6 +367,10 @@ if ($action === 'assignment' && $method === 'POST') {
         $ids[] = $created;
     }
     foreach ($ids as $id) save_list_item($user_id, $id, $input);
+    foreach ($remove_ids as $id) {
+        statement('DELETE FROM wp_streamfinder_items WHERE list_id=? AND user_id=? AND media_id=? AND media_type=?',
+            [$id, $user_id, clean_name($input['media_id'],32), $input['media_type']]);
+    }
     $db->commit();
     respond(['ok'=>true, 'created_id'=>$created]);
 }

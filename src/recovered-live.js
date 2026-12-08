@@ -7507,7 +7507,7 @@ function yy() {
     } else {
       await Q(J);
       if (J) await Rl(J);
-      setNotice({ text: "Titel gespeichert." });
+      setNotice({ text: "Listenauswahl gespeichert." });
     }
   }
   async function xt() {
@@ -7669,7 +7669,7 @@ function MVDetailAssignment({ item }) {
   return S.jsxs("div", { className: "detail-assignment", children: [
     user && S.jsx(ListTrigger, { onClick: () => setDialogOpen(true) }),
     user === null && S.jsx("button", { className: "primary", onClick: saveLocal, children: "In Watchlist speichern" }),
-    dialogOpen && S.jsx(ListDialog, { mode: "assign", item, onClose: () => setDialogOpen(false), onSaved: () => setNotice({ text: "Titel gespeichert." }) }),
+    dialogOpen && S.jsx(ListDialog, { mode: "assign", item, onClose: () => setDialogOpen(false), onSaved: () => setNotice({ text: "Listenauswahl gespeichert." }) }),
     notice && S.jsx(StreamfinderNotice, { error: notice.error, children: notice.text })
   ] });
 }
