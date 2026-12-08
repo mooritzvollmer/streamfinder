@@ -105,14 +105,14 @@ function german_metadata(array $ids): array {
     $result = []; $missing = [];
     foreach (array_unique($ids) as $id) {
         if (!preg_match('/^tt\d+$/', (string)$id)) continue;
-        $cached = cache_read('sf_de_v1_' . $id);
+        $cached = cache_read('sf_de_v2_' . $id);
         if (is_array($cached)) $result[$id] = $cached;
         else $missing[] = $id;
     }
     foreach (array_chunk($missing, 20) as $batch) {
         $fields = [];
         foreach ($batch as $i => $id) {
-            $fields[] = 't'.$i.':title(id:"'.$id.'"){titleText{text} originalTitleText{text} plot{plotText{plainText}} genres{genres{text}}}';
+            $fields[] = 't'.$i.':title(id:"'.$id.'"){titleText{text} originalTitleText{text} ratingsSummary{aggregateRating} plot{plotText{plainText}} genres{genres{text}}}';
         }
         $json = fetch_json('https://api.graphql.imdb.com/', ['query' => '{'.implode(' ', $fields).'}'], [
             'Content-Type: application/json','Accept-Language: de-DE,de;q=0.9',
@@ -125,9 +125,10 @@ function german_metadata(array $ids): array {
             $meta = ['title'=>(string)$entry['titleText']['text'],
                 'original_title'=>(string)($entry['originalTitleText']['text']??''),
                 'overview'=>(string)($entry['plot']['plotText']['plainText']??''),
+                'rating'=>$entry['ratingsSummary']['aggregateRating'] ?? null,
                 'genres'=>array_column($entry['genres']['genres']??[], 'text')];
             $result[$id] = $meta;
-            cache_write('sf_de_v1_'.$id, $meta, 7 * 86400);
+            cache_write('sf_de_v2_'.$id, $meta, 7 * 86400);
         }
     }
     return $result;
@@ -148,6 +149,7 @@ function localize_entries(array $entries, string $id_key = 'id'): array {
             'Thriller'=>'Thriller','War'=>'Krieg','Western'=>'Western','Short'=>'Kurzfilm','News'=>'Nachrichten',
             'Reality-TV'=>'Reality-TV','Talk-Show'=>'Talkshow','Game-Show'=>'Spielshow'];
         $entry['genres'] = array_map(static function($g) use ($map) { return $map[$g] ?? $g; }, $meta['genres'] ?? $entry['genres'] ?? []);
+        $entry['rating'] = $meta['rating'] ?? null;
         $entry['metadata_language'] = $meta ? 'de' : 'original';
     }
     unset($entry);
@@ -375,7 +377,8 @@ if ($action === 'genres' && $method === 'GET') {
         respond(['error' => 'Ungültige Titelauswahl.'], 422);
     }
     $entries = array_map(static function ($id) { return ['id'=>$id, 'title'=>'']; }, $ids);
-    respond(['genres' => array_column(localize_entries($entries), 'genres', 'id')]);
+    $localized = localize_entries($entries);
+    respond(['genres' => array_column($localized, 'genres', 'id'), 'ratings' => array_column($localized, 'rating', 'id')]);
 }
 
 if ($action === 'search') {

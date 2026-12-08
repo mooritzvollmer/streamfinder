@@ -84,7 +84,21 @@
   grid-template-columns: clamp(72px, 16%, 104px) minmax(0, 1fr);
   gap: clamp(12px, 2vw, 18px);
 }
-.preview-poster { align-self: start; width: 100%; }
+.preview-media { align-self: start; min-width: 0; margin: 0; }
+.preview-poster { width: 100%; }
+.preview-rating {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 6px;
+  color: #d6deed;
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+.rating-star { color: #edc681; }
+.rating-source { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .preview-poster img { display: block; }
 .preview-copy {
   display: flex;

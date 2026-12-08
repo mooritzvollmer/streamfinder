@@ -7334,7 +7334,7 @@ function dy(T) {
   localStorage.setItem(Do, JSON.stringify(T));
 }
 function oy(T) {
-  return { rowId: Number(T.id), id: T.media_id, type: T.media_type, genres: T.genres || [], title: T.title, year: T.year || "", poster: T.poster, overview: T.overview || "", watched: !!T.watched, watchlistId: T.watchlist_id || null };
+  return { rowId: Number(T.id), id: T.media_id, type: T.media_type, genres: T.genres || [], rating: T.rating, title: T.title, year: T.year || "", poster: T.poster, overview: T.overview || "", watched: !!T.watched, watchlistId: T.watchlist_id || null };
 }
 function my() {
   const [, T] = P.useState(0);
@@ -7400,22 +7400,24 @@ function yy() {
     il || dy(A);
   }, [A, il]);
   const legacyIds = !il && o === "watchlist"
-    ? A.filter(item => !Array.isArray(item.genres) && /^tt\d+$/.test(item.id)).map(item => item.id).join(",")
+    ? A.filter(item => (!Array.isArray(item.genres) || item.rating === undefined) && /^tt\d+$/.test(item.id)).map(item => item.id).join(",")
     : "";
   P.useEffect(() => {
     if (!legacyIds) return;
     const controller = new AbortController();
-    async function loadGenres() {
+    async function loadMetadata() {
       const ids = [...new Set(legacyIds.split(","))];
-      const byId = {};
+      const genresById = {};
+      const ratingsById = {};
       for (let first = 0; first < ids.length; first += 20) {
-        const { genres } = await Il("genres", { query: { ids: ids.slice(first, first + 20).join(",") }, signal: controller.signal });
-        Object.assign(byId, genres);
+        const { genres, ratings } = await Il("genres", { query: { ids: ids.slice(first, first + 20).join(",") }, signal: controller.signal });
+        Object.assign(genresById, genres);
+        Object.assign(ratingsById, ratings);
       }
       if (!controller.signal.aborted) K(items => items.map(item =>
-        byId[item.id] ? { ...item, genres: byId[item.id] } : item));
+        genresById[item.id] ? { ...item, genres: item.genres ?? genresById[item.id], rating: ratingsById[item.id] ?? item.rating ?? null } : item));
     }
-    loadGenres().catch(() => {});
+    loadMetadata().catch(() => {});
     return () => controller.abort();
   }, [legacyIds]);
   async function Q(_) {
@@ -7557,7 +7559,14 @@ function PreviewCard({ item, onChooseLists, signedIn, saved, watchlist, onOpen, 
   return S.jsxs("article", { className: "card preview-card" + (item.watched ? " watched" : ""),
     onClick: event => { if (!event.target.closest("a, button, label, select")) onOpen(); },
     children: [
-      S.jsx("div", { className: "poster preview-poster", children: item.poster && S.jsx("img", { src: item.poster, alt: "", loading: "lazy" }) }),
+      S.jsxs("figure", { className: "preview-media", children: [
+        S.jsx("div", { className: "poster preview-poster", children: item.poster && S.jsx("img", { src: item.poster, alt: "", loading: "lazy" }) }),
+        Number.isFinite(item.rating) && item.rating >= 1 && item.rating <= 10 && S.jsxs("figcaption", { className: "preview-rating", title: "IMDb-Bewertung", children: [
+          S.jsx("span", { className: "rating-star", "aria-hidden": true, children: "★" }),
+          S.jsx("span", { className: "rating-source", children: "IMDb " }),
+          item.rating.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }), "/10"
+        ] })
+      ] }),
       S.jsxs("div", { className: "preview-copy", children: [
         S.jsx("h3", { children: item.title }),
         S.jsx("p", { className: "preview-year", children: item.year || "Jahr unbekannt" }),
