@@ -7585,7 +7585,7 @@ function PreviewCard({ item, listCount, onChooseLists, signedIn, saved, watchlis
           !signedIn && !watchlist && action(saved ? "Gespeichert" : "Zur Watchlist", saved ? S.jsx(zy, { checked: true }) : S.jsx(Ty, {}), () => onAdd(), { disabled: saved }),
           watchlist && S.jsxs("div", { className: "preview-secondary", children: [
             action(item.watched ? "Angesehen" : "Als gesehen", S.jsx(zy, { checked: item.watched }), onWatched, { "aria-pressed": Boolean(item.watched) }),
-            action("Entfernen", S.jsx(Ey, {}), onRemove, { className: "preview-action preview-remove" })
+            action("Aus dieser Liste entfernen", S.jsx(Ey, {}), onRemove, { className: "preview-action preview-remove" })
           ] })
         ] })
       ] })

@@ -96,6 +96,14 @@ export function createListControls(React, api, Notice, IconLabel) {
       return () => controller.abort();
     }, [item, mode, attempt]);
 
+    function submitLabel() {
+      if (saving) return "Wird gespeichert …";
+      if (page === "name") return item ? "Liste speichern und " + noun + " hinzufügen" : "Liste speichern";
+      if (!removedIds.length) return noun + " hinzufügen";
+      if (addedIds.length) return "Änderungen speichern";
+      return removedIds.length === 1 ? "Aus dieser Liste entfernen" : `Aus ${removedIds.length} Listen entfernen`;
+    }
+
     async function save(event) {
       event.preventDefault();
       if (saving || !canSave) return;
@@ -158,7 +166,7 @@ export function createListControls(React, api, Notice, IconLabel) {
           {page === "name" && mode !== "create" && <button type="button" disabled={saving} onClick={() => { setError(""); setPage("pick"); }}>Zurück</button>}
           {(page === "name" || mode === "assign") && <button className="dialog-submit" type="submit"
             disabled={saving || !canSave}>
-            {saving ? "Wird gespeichert …" : page === "name" ? (item ? "Liste speichern und " + noun + " hinzufügen" : "Liste speichern") : removedIds.length ? "Änderungen speichern" : noun + " hinzufügen"}
+            {submitLabel()}
           </button>}
         </div>
       </form>
