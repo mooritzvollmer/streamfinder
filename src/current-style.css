@@ -125,12 +125,13 @@
   align-items: center;
   gap: 4px 10px;
   margin-top: 4px;
+  font-size: .8125rem;
+  line-height: 18px;
   font-variant-numeric: tabular-nums;
 }
 .preview-meta .button-label {
   gap: 4px;
   color: #dec8e7;
-  font-size: .75rem;
   font-weight: 500;
 }
 .preview-meta .nav-icon { width: 14px; height: 14px; }
@@ -270,7 +271,13 @@
 .list-commands button { border: 1px solid transparent; border-radius: 9px; background: transparent; color: #c5d5ed; font: inherit; font-size: .8125rem; cursor: pointer; }
 .list-tools-row button { min-height: 42px; }
 .list-create { padding-inline: 8px; }
-.list-create > span { margin-right: 3px; font-size: 1.1em; }
+.tabs button, .back, .list-create, .list-dialog .dialog-new {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.list-dialog .dialog-new { justify-content: flex-start; }
+.list-create .button-label, .dialog-new .button-label { gap: 5px; }
 .list-more { position: relative; }
 .list-more-trigger { display: grid; place-items: center; min-width: 42px; }
 .list-commands button:hover, .list-more-trigger[aria-expanded=true] { background: #93aff315; }

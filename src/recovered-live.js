@@ -7353,7 +7353,8 @@ function MVButtonLabel({ icon, children }) {
   const paths = {
     search: searchIconPath,
     movie: "M3 5h18v14H3zM7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4",
-    tv: "M3 6h18v12H3zM8 21h8M12 18v3",
+    tv: "M3 4.5h18v12H3zM8 19.5h8M12 16.5v3",
+    back: "M20 12H4m7-7-7 7 7 7",
     details: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
     watchlist: "M6 4h12v17l-6-4-6 4V4Z",
     lists: "M9 6h12M9 12h12M9 18h12M3 6h.01M3 12h.01M3 18h.01",
@@ -7593,7 +7594,7 @@ function ry() {
   const T = new URLSearchParams(location.search), N = T.get("type"), H = T.get("id"), [o, R] = P.useState(null), [Y, el] = P.useState(""), [yl, U] = P.useState(true);
   return P.useEffect(() => {
     Il("title", { query: { type: N, id: H } }).then((A) => R(A.title)).catch((A) => el(A.message)).finally(() => U(false));
-  }, [N, H]), S.jsxs(No, { narrow: true, children: [S.jsx("button", { className: "back", onClick: () => history.length > 1 ? history.back() : location.assign("/"), children: "← Zurück zur Suche" }), S.jsxs("section", { className: "detail", children: [yl && S.jsx("p", { className: "notice", children: "Titel wird geladen …" }), Y && S.jsx(StreamfinderNotice, { error: true, children: Y }), o && S.jsxs(S.Fragment, { children: [o.backdrop && S.jsx("img", { className: "backdrop", src: o.backdrop, alt: "" }), S.jsxs("div", { className: "detail-grid", children: [S.jsx("div", { className: "detail-poster", children: o.poster && S.jsx("img", { src: o.poster, alt: "" }) }), S.jsxs("div", { className: "detail-copy", children: [S.jsxs("p", { className: "eyebrow", children: [o.type === "movie" ? "Film" : "Serie", " · ", o.year || "Unbekannt"] }), S.jsx("h1", { children: o.title }), S.jsx("div", { className: "genres", children: o.genres?.map((A) => S.jsx("span", { children: A }, A)) }), o.overview && S.jsx("p", { className: "detail-overview", children: o.overview }), S.jsx(MVDetailAssignment, { item: o }), S.jsx(gy, { providers: o.providers })] })] })] })] })] });
+  }, [N, H]), S.jsxs(No, { narrow: true, children: [S.jsx("button", { className: "back", onClick: () => history.length > 1 ? history.back() : location.assign("/"), children: S.jsx(MVButtonLabel, { icon: "back", children: "Zurück zur Suche" }) }), S.jsxs("section", { className: "detail", children: [yl && S.jsx("p", { className: "notice", children: "Titel wird geladen …" }), Y && S.jsx(StreamfinderNotice, { error: true, children: Y }), o && S.jsxs(S.Fragment, { children: [o.backdrop && S.jsx("img", { className: "backdrop", src: o.backdrop, alt: "" }), S.jsxs("div", { className: "detail-grid", children: [S.jsx("div", { className: "detail-poster", children: o.poster && S.jsx("img", { src: o.poster, alt: "" }) }), S.jsxs("div", { className: "detail-copy", children: [S.jsxs("p", { className: "eyebrow", children: [o.type === "movie" ? "Film" : "Serie", " · ", o.year || "Unbekannt"] }), S.jsx("h1", { children: o.title }), S.jsx("div", { className: "genres", children: o.genres?.map((A) => S.jsx("span", { children: A }, A)) }), o.overview && S.jsx("p", { className: "detail-overview", children: o.overview }), S.jsx(MVDetailAssignment, { item: o }), S.jsx(gy, { providers: o.providers })] })] })] })] })] });
 }
 function gy({ providers: T = [] }) {
   return T.length ? S.jsxs("div", { className: "provider-groups", children: [S.jsx("h3", { children: "Verfügbar bei" }), S.jsx("div", { children: T.map((N, H) => S.jsxs("a", { className: "provider", href: N.link, target: "_blank", rel: "noreferrer", children: [S.jsx("b", { children: N.provider_name }), N.offer && S.jsx("span", { children: N.offer })] }, `${N.provider_name}-${H}`)) }), S.jsx("p", { className: "provider-note", children: "Verfügbarkeit bitte beim Anbieter prüfen." })] }) : S.jsx("p", { className: "notice", children: "Aktuell wurden keine deutschen Anbieterlinks gefunden." });
@@ -7629,7 +7630,7 @@ function by() {
   return S.jsxs(S.Fragment, { children: [S.jsx("div", { className: "mouse-glow", style: { ...H, "--mouse-glow-opacity": T.interactive ? 0.42 : 0.72 } }), S.jsx("div", { className: "cursor-dot", style: { ...H, "--cursor-size": T.interactive ? "20px" : "10px", "--cursor-color": T.interactive ? "rgba(255,95,162,.8)" : "#fb64b6" } })] });
 }
 function zy({ checked: T }) {
-  return T ? S.jsx("svg", { className: "action-icon", viewBox: "0 0 24 24", children: S.jsx("path", { d: "m5 12 4 4L19 6" }) }) : S.jsxs("svg", { className: "action-icon", viewBox: "0 0 24 24", children: [S.jsx("path", { d: "M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z" }), S.jsx("circle", { cx: "12", cy: "12", r: "2.5" })] });
+  return T ? S.jsx("svg", { className: "action-icon", viewBox: "0 0 24 24", children: S.jsx("path", { d: "m5 13 4 4L19 7" }) }) : S.jsxs("svg", { className: "action-icon", viewBox: "0 0 24 24", children: [S.jsx("path", { d: "M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z" }), S.jsx("circle", { cx: "12", cy: "12", r: "2.5" })] });
 }
 function Ey() {
   return S.jsx("svg", { className: "action-icon", viewBox: "0 0 24 24", children: S.jsx("path", { d: "M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" }) });
@@ -7638,12 +7639,12 @@ function Ty() {
   return S.jsx("svg", { className: "action-icon", viewBox: "0 0 24 24", children: S.jsx("path", { d: "M12 5v14M5 12h14" }) });
 }
 function Ay() {
-  return S.jsx("svg", { className: "nav-icon hand-icon", viewBox: "0 0 24 24", children: S.jsx("path", { d: "M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v7M10 10.5V6a2 2 0 0 0-4 0v8M6 13V8a2 2 0 0 0-4 0v9a8 8 0 0 0 8 8h2a8 8 0 0 0 8-8v-2a2 2 0 0 0-4 0v1" }) });
+  return S.jsx("svg", { className: "nav-icon hand-icon", viewBox: "-2 0.5 26 26", children: S.jsx("path", { d: "M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v7M10 10.5V6a2 2 0 0 0-4 0v8M6 13V8a2 2 0 0 0-4 0v9a8 8 0 0 0 8 8h2a8 8 0 0 0 8-8v-2a2 2 0 0 0-4 0v1" }) });
 }
 function py() {
   return S.jsx("svg", { className: "nav-icon", viewBox: "0 0 24 24", children: S.jsx("path", { d: "M10 17l5-5-5-5m5 5H3m11-9h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5" }) });
 }
-const { ListTrigger, ListDialog, ListToolbar } = createListControls(P, Il, StreamfinderNotice);
+const { ListTrigger, ListDialog, ListToolbar } = createListControls(P, Il, StreamfinderNotice, MVButtonLabel);
 fy.createRoot(document.getElementById("root")).render(S.jsx(P.StrictMode, { children: S.jsx(my, {}) }));
 function MVDetailAssignment({ item }) {
   const [user, setUser] = P.useState(undefined);

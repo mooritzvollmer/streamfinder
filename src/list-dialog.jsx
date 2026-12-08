@@ -1,11 +1,11 @@
-export function createListControls(React, api, Notice) {
+export function createListControls(React, api, Notice, IconLabel) {
   const { useEffect, useRef, useState } = React;
 
   function ListTrigger({ children = "Liste auswählen", onClick, label }) {
     return <button type="button" className="preview-action list-trigger" onClick={onClick} aria-haspopup="dialog" aria-label={label}>
       <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg>
       <span>{children}</span>
-      <svg className="list-chevron nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+      <svg className="list-chevron nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 9.5 5 5 5-5"/></svg>
     </button>;
   }
 
@@ -42,7 +42,7 @@ export function createListControls(React, api, Notice) {
       <div className="list-tools-row">
         <ListTrigger onClick={onBrowse} label={name ? "Liste wechseln: " + name : "Liste auswählen"}>{name || "Liste auswählen"}</ListTrigger>
         <div className="list-commands">
-          <button type="button" className="list-create" aria-haspopup="dialog" onClick={onCreate}><span aria-hidden="true">+</span> Neue Liste</button>
+          <button type="button" className="list-create" aria-haspopup="dialog" onClick={onCreate}><IconLabel icon="add">Neue Liste</IconLabel></button>
           {list && list.name !== "watchlist" && <div ref={menu} className="list-more" onBlur={event => {
             if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setExpanded(false);
           }}>
@@ -142,7 +142,7 @@ export function createListControls(React, api, Notice) {
               </label>;
             })}
           </div>}
-          {data && <button className="dialog-new" type="button" disabled={saving} onClick={() => { setError(""); setPage("name"); }}>+ Neue Liste</button>}
+          {data && <button className="dialog-new" type="button" disabled={saving} onClick={() => { setError(""); setPage("name"); }}><IconLabel icon="add">Neue Liste</IconLabel></button>}
         </>}
         {error && <Notice error>{error}</Notice>}
         {!data && error && page === "pick" && <button type="button" onClick={() => { setError(""); retry(attempt + 1); }}>Erneut versuchen</button>}
