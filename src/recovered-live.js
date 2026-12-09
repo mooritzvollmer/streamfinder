@@ -7718,6 +7718,19 @@ function py() {
 }
 const { ListTrigger, ListDialog, ListToolbar } = createListControls(P, Il, StreamfinderNotice, MVButtonLabel);
 fy.createRoot(document.getElementById("root")).render(S.jsx(P.StrictMode, { children: S.jsx(my, {}) }));
+function DetailCredits({ credits }) {
+  if (!credits) return null;
+  const groups = [
+    ["Regie", credits.directors],
+    ["Hauptbesetzung", credits.cast],
+    [credits.cast?.length ? "Weitere Besetzung" : "Besetzung", credits.other_cast],
+    ["Drehbuch", credits.writers]
+  ].filter(([, names]) => names?.length);
+  if (!groups.length) return null;
+  return S.jsx("dl", { className: "detail-credits", "aria-label": "Mitwirkende", children: groups.map(([label, names]) =>
+    S.jsxs("div", { children: [S.jsx("dt", { children: label }), S.jsx("dd", { children: names.join(", ") })] }, label)
+  ) });
+}
 function DetailContent({ item, backButton }) {
   const [listNames, setListNames] = P.useState(null);
   const saved = Boolean(listNames?.length);
@@ -7797,12 +7810,16 @@ function DetailContent({ item, backButton }) {
       ] })
     ] }),
     S.jsxs("div", { className: "detail-grid", children: [
-      S.jsx("div", { className: "detail-poster", children: item.poster && S.jsx("img", { src: item.poster, alt: "" }) }),
+      S.jsxs("div", { className: "detail-sidebar", children: [
+        item.poster && S.jsx("div", { className: "detail-poster", children: S.jsx("img", { src: item.poster, alt: "" }) }),
+        S.jsx(DetailCredits, { credits: item.credits })
+      ] }),
       S.jsxs("div", { className: "detail-copy", children: [
         S.jsx("h1", { children: item.title }),
         item.genres?.length > 0 && S.jsx("div", { className: "genres", children: item.genres.map(genre => S.jsx("span", { children: genre }, genre)) }),
         S.jsx(DetailMetadata, { item }),
         item.overview && S.jsx("p", { className: "detail-overview", children: item.overview }),
+        S.jsx(DetailCredits, { credits: item.credits }),
         S.jsx(Availability, { title: item }),
         /^tt\d+$/.test(item.id) && S.jsxs("a", { className: "imdb-rate-link", href: "https://www.imdb.com/title/" + item.id + "/", target: "_blank", rel: "noopener noreferrer", children: ["Bei IMDb bewerten", S.jsx("span", { "aria-hidden": true, children: "↗" })] })
       ] })

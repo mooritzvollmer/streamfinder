@@ -173,7 +173,13 @@
   display: inline-grid; place-items: center; min-width: 19px; height: 19px; padding: 0 4px;
   border-radius: 999px; background: #62354e; color: #ffdeef; font-variant-numeric: tabular-nums; line-height: 1;
 }
-.detail-copy { min-width: 0; }
+.detail-sidebar, .detail-copy { min-width: 0; }
+.detail-sidebar .detail-poster img { display: block; }
+.detail-credits { margin: 16px 0 0; padding: 0; color: #d3dded; overflow-wrap: anywhere; }
+.detail-credits > div + div { margin-top: 12px; }
+.detail-credits dt { color: #aab8cf; font-size: .75rem; font-weight: 600; }
+.detail-credits dd { margin: 3px 0 0; font-size: .875rem; line-height: 1.5; }
+.detail-copy > .detail-credits { display: none; }
 .stream-availability { margin-top: 22px; }
 .stream-availability h2 { margin: 0 0 12px; color: #f1f5ff; font-size: 1.125rem; }
 .stream-availability ul { list-style: none; padding: 0; margin: 0; }
@@ -323,7 +329,8 @@
   .detail-image picture.has-poster { display: block; }
   .detail-image .backdrop { height: auto; opacity: 1; }
   .detail-image-actions { inset: 8px 8px auto; }
-  .detail-grid > .detail-poster { display: none; }
+  .detail-sidebar { display: none; }
+  .detail-copy > .detail-credits { display: block; }
   .preview-tags li, .preview-actions .preview-action { border-radius: 8px; }
   .preview-actions .preview-action {
     min-height: 36px;

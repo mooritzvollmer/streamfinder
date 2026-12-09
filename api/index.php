@@ -421,14 +421,14 @@ if ($action === 'search') {
 }
 
 function stream_availability(string $id, string $type, string $title): array {
-    $key = 'sf_offers_de_v2_'.$type.'_'.$id;
+    $key = 'sf_offers_de_v3_'.$type.'_'.$id;
     $cached = cache_read($key);
     if (is_array($cached)) return $cached;
     $query = <<<'GQL'
 query GermanOffers($title: String!, $types: [ObjectType!]!) {
   popularTitles(country: DE, first: 10, filter: {searchQuery: $title, objectTypes: $types}) {
     edges { node { ... on MovieOrShow {
-      content(country: DE, language: de) { fullPath externalIds { imdbId } }
+      content(country: DE, language: de) { fullPath externalIds { imdbId } credits { role name } }
       offers(country: DE, platform: WEB) {
         monetizationType presentationType retailPrice(language: de) currency elementCount
         standardWebURL package { clearName icon(profile: S100) }
@@ -471,7 +471,11 @@ GQL;
             $options = array_values($options);
             $providers[] = ['provider_name'=>$name, 'logo'=>$logos[$name] ?? null, 'link'=>$options[0]['link'], 'offer'=>implode(', ', array_unique(array_column($options,'kind'))), 'options'=>$options];
         }
-        $result = ['providers'=>$providers, 'offer_source'=>'https://www.justwatch.com'.$node['content']['fullPath']];
+        $actors = [];
+        foreach ($node['content']['credits'] ?? [] as $credit) {
+            if (($credit['role'] ?? '') === 'ACTOR' && !empty($credit['name'])) $actors[] = $credit['name'];
+        }
+        $result = ['cast_names'=>array_values(array_unique($actors)), 'providers'=>$providers, 'offer_source'=>'https://www.justwatch.com'.$node['content']['fullPath']];
         cache_write($key, $result, 900);
         return $result;
     }
@@ -493,7 +497,16 @@ if ($action === 'title') {
     $meta = $meta_json['meta'] ?? [];
     $localized = localize_entries([['id'=>$id,'type'=>$type,'title'=>(string)($meta['name']??$id),'year'=>substr((string)($meta['releaseInfo']??$meta['released']??''),0,4),'poster'=>$meta['poster']??null,'backdrop'=>!empty($meta['background'])?$meta['background']:null,'overview'=>(string)($meta['description']??''),'genres'=>array_values($meta['genre']??[])]]);
     $entry = $localized[0];
-    respond(['title'=>$entry + stream_availability($id, $type, $entry['title'])]);
+    $availability = stream_availability($id, $type, $entry['title']);
+    $cast = array_values(array_filter((array)($meta['cast'] ?? []), 'is_string'));
+    $other_cast = array_diff($availability['cast_names'] ?? [], $cast);
+    unset($availability['cast_names']);
+    $entry['credits'] = [
+        'directors'=>array_values(array_filter((array)($meta['director'] ?? []), 'is_string')),
+        'writers'=>array_values(array_filter((array)($meta['writer'] ?? []), 'is_string')),
+        'cast'=>$cast, 'other_cast'=>array_slice(array_values($other_cast), 0, 6),
+    ];
+    respond(['title'=>$entry + $availability]);
 }
 
 if ($action === 'stats') {
