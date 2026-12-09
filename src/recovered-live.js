@@ -7695,7 +7695,20 @@ function No({ children: T, narrow: N }) {
   return P.useEffect(() => {
     Il("stats").then((R) => o(R.users)).catch(() => {
     });
-  }, []), S.jsxs("main", { className: N ? "page narrow" : "page", children: [S.jsx(by, {}), T, S.jsxs("footer", { children: [S.jsxs("div", { children: [S.jsx("img", { src: "/logo/mv_logo.svg", alt: "" }), S.jsx("b", { children: "StreamFinder" })] }), S.jsxs("nav", { children: [S.jsx("a", { href: "https://moritzvollmer.de/", children: "Portfolio" }), S.jsx("a", { href: "https://moritzvollmer.de/impressum/", children: "Impressum" }), S.jsx("a", { href: "https://moritzvollmer.de/datenschutz/", children: "Datenschutz" })] }), H !== null && S.jsxs("p", { className: "user-count", children: [H.toLocaleString("de-DE"), " registrierte Nutzer:innen"] }), S.jsx("p", { children: "Datenquellen: IMDb, Cinemeta, JustWatch und WatchHub. Anbieterinformationen können sich kurzfristig ändern." })] })] });
+  }, []), S.jsxs("main", { className: N ? "page narrow" : "page", children: [S.jsx(by, {}), T, S.jsxs("footer", { className: "site-footer", children: [
+    S.jsxs("div", { className: "footer-brand", children: [
+      S.jsx("img", { src: "/logo/mv_logo.svg", alt: "" }),
+      S.jsxs("b", { children: ["Stream", S.jsx("strong", { children: "Finder" })] })
+    ] }),
+    S.jsx("p", { className: "footer-thanks", children: "Danke, dass du mein Tool nutzt." }),
+    H !== null && S.jsxs("p", { className: "user-count", children: [H.toLocaleString("de-DE"), " registrierte Nutzer:innen"] }),
+    S.jsx("p", { className: "footer-sources", children: "Datenquellen: IMDb, Cinemeta, JustWatch und WatchHub. Anbieterinformationen können sich kurzfristig ändern." }),
+    S.jsxs("nav", { "aria-label": "Über die Web-App und Rechtliches", children: [
+      S.jsx("a", { href: "https://moritzvollmer.de/", children: "Eine Web-App von Moritz Vollmer" }),
+      S.jsx("a", { href: "https://moritzvollmer.de/impressum/", children: "Impressum" }),
+      S.jsx("a", { href: "https://moritzvollmer.de/datenschutz/", children: "Datenschutz" })
+    ] })
+  ] })] });
 }
 function by() {
   const [T, N] = P.useState({ x: 0, y: 0, interactive: false, ready: false });

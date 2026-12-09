@@ -498,3 +498,16 @@
 .shared-list img { width: 42px; height: 62px; object-fit: cover; border-radius: 5px; }
 .shared-list strong, .shared-list small { display: block; overflow-wrap: anywhere; }
 .shared-list small { margin-top: 3px; color: #aab8cf; }
+
+.site-footer { gap: 0; line-height: 1.5; }
+.site-footer .footer-brand { color: #a4afc2; }
+.footer-brand img { opacity: .7; }
+.footer-brand strong {
+  background: linear-gradient(90deg, #c99bb7, #91adc8);
+  background-clip: text; -webkit-background-clip: text; color: transparent;
+}
+.site-footer .footer-thanks { margin-top: 24px; color: #d3dce9; font-size: 1rem; }
+.site-footer .user-count { margin-top: 4px; color: #9daac0; font-size: .75rem; }
+.site-footer .footer-sources { margin-top: 16px; max-width: 64ch; color: #9daac0; }
+.site-footer nav { margin-top: 20px; gap: 6px 18px; }
+.site-footer a:hover, .site-footer a:focus-visible { color: #e4d3e2; text-decoration: underline; text-underline-offset: 3px; }
