@@ -7669,7 +7669,7 @@ function ry() {
   const backButton = S.jsx("button", { type: "button", className: "back", "aria-label": "Zurück zur Übersicht", onClick: () => history.state?.detail ? history.back() : location.assign("/"), children: S.jsx(MVButtonLabel, { icon: "back", children: "Zurück" }) });
   return P.useEffect(() => {
     Il("title", { query: { type: N, id: H } }).then((A) => R(A.title)).catch((A) => el(A.message)).finally(() => U(false));
-  }, [N, H]), S.jsxs(No, { narrow: true, children: [S.jsxs("section", { className: "detail", children: [!o && backButton, yl && S.jsx(StreamfinderNotice, { delay: 400, children: "Titel wird geladen …" }), Y && S.jsx(StreamfinderNotice, { error: true, children: Y }), o && S.jsxs(S.Fragment, { children: [o.backdrop && S.jsx("img", { className: "backdrop", src: o.backdrop, alt: "" }), S.jsxs("div", { className: "detail-grid", children: [S.jsxs("div", { className: "detail-poster", children: [backButton, o.poster && S.jsx("img", { src: o.poster, alt: "" })] }), S.jsxs("div", { className: "detail-copy", children: [S.jsx(DetailIntro, { item: o }, It(o)), S.jsx(Availability, { title: o }), /^tt\d+$/.test(o.id) && S.jsxs("a", { className: "imdb-rate-link", href: "https://www.imdb.com/title/" + o.id + "/", target: "_blank", rel: "noopener noreferrer", children: ["Bei IMDb bewerten", S.jsx("span", { "aria-hidden": true, children: "↗" })] })] })] })] })] })] });
+  }, [N, H]), S.jsxs(No, { narrow: true, children: [S.jsxs("section", { className: "detail", children: [!o && backButton, yl && S.jsx(StreamfinderNotice, { delay: 400, children: "Titel wird geladen …" }), Y && S.jsx(StreamfinderNotice, { error: true, children: Y }), o && S.jsx(DetailContent, { item: o, backButton }, It(o))] })] });
 }
 function Sy({ onClose: T, onAuthenticated: N }) {
   const [H, o] = P.useState("login"), [R, Y] = P.useState(""), [el, yl] = P.useState(""), [U, A] = P.useState(""), [K, C] = P.useState("");
@@ -7718,7 +7718,7 @@ function py() {
 }
 const { ListTrigger, ListDialog, ListToolbar } = createListControls(P, Il, StreamfinderNotice, MVButtonLabel);
 fy.createRoot(document.getElementById("root")).render(S.jsx(P.StrictMode, { children: S.jsx(my, {}) }));
-function DetailIntro({ item }) {
+function DetailContent({ item, backButton }) {
   const [listNames, setListNames] = P.useState(null);
   const saved = Boolean(listNames?.length);
   const [revision, refreshMembership] = P.useReducer(value => value + 1, 0);
@@ -7770,25 +7770,47 @@ function DetailIntro({ item }) {
     refreshMembership();
     setNotice({ text: "Listenauswahl gespeichert." });
   }
+  const actionLabel = user
+    ? saved ? "Listen verwalten" : listNames === null ? "Liste auswählen" : "In Watchlist speichern"
+    : saved ? "Aus Watchlist entfernen" : "In Watchlist speichern";
+  const canEdit = user !== undefined && (listNames !== null || Boolean(user && notice?.error));
   return S.jsxs(S.Fragment, { children: [
-    S.jsx("h1", { children: item.title }),
-    item.genres?.length > 0 && S.jsx("div", { className: "genres", children: item.genres.map(genre => S.jsx("span", { children: genre }, genre)) }),
-    S.jsx(DetailMetadata, { item }),
-    saved && S.jsxs("p", { className: "detail-saved-lists", children: [
-      "Gespeichert in: ", S.jsx("strong", { children: listNames.join(", ") })
-    ] }),
-    S.jsxs("div", { className: "detail-assignment", children: [
-      user && (listNames !== null || notice?.error) && S.jsx(ListTrigger, {
-        onClick: () => setDialogOpen(true),
-        children: saved ? "Listen verwalten" : listNames === null ? "Liste auswählen" : "In Watchlist speichern"
+    S.jsxs("div", { className: "detail-image", children: [
+      (item.backdrop || item.poster) && S.jsxs("picture", {
+        className: (item.backdrop ? "has-backdrop " : "") + (item.poster ? "has-poster" : ""),
+        children: [
+          item.poster && S.jsx("source", { media: "(max-width: 560px)", srcSet: item.poster }),
+          S.jsx("img", { className: "backdrop", src: item.backdrop || item.poster, alt: "" })
+        ]
       }),
-      user === null && listNames !== null && S.jsx("button", {
-        type: "button", className: "primary", onClick: updateLocalWatchlist,
-        children: saved ? "Aus Watchlist entfernen" : "In Watchlist speichern"
-      }),
-      dialogOpen && S.jsx(ListDialog, { mode: "assign", item, onClose: () => setDialogOpen(false), onSaved: afterSave }),
-      notice && S.jsx(StreamfinderNotice, { error: notice.error, eventKey: notice, children: notice.text })
+      S.jsxs("div", { className: "detail-image-actions", children: [
+        backButton,
+        canEdit && S.jsxs("button", {
+          type: "button", className: "detail-list-action", "aria-haspopup": user ? "dialog" : undefined,
+          "aria-label": saved ? actionLabel + ", gespeichert in " + listNames.length + (listNames.length === 1 ? " Liste" : " Listen") : actionLabel,
+          onClick: user ? () => setDialogOpen(true) : updateLocalWatchlist,
+          children: [
+            S.jsx(MVButtonLabel, { icon: "watchlist", children: actionLabel }),
+            saved && S.jsx("span", { className: "detail-list-count", "aria-hidden": true, children: listNames.length })
+          ]
+        })
+      ] })
     ] }),
-    item.overview && S.jsx("p", { className: "detail-overview", children: item.overview })
+    S.jsxs("div", { className: "detail-grid", children: [
+      S.jsx("div", { className: "detail-poster", children: item.poster && S.jsx("img", { src: item.poster, alt: "" }) }),
+      S.jsxs("div", { className: "detail-copy", children: [
+        S.jsx("h1", { children: item.title }),
+        item.genres?.length > 0 && S.jsx("div", { className: "genres", children: item.genres.map(genre => S.jsx("span", { children: genre }, genre)) }),
+        S.jsx(DetailMetadata, { item }),
+        saved && S.jsxs("p", { className: "detail-saved-lists", children: [
+          "Gespeichert in: ", S.jsx("strong", { children: listNames.join(", ") })
+        ] }),
+        item.overview && S.jsx("p", { className: "detail-overview", children: item.overview }),
+        S.jsx(Availability, { title: item }),
+        /^tt\d+$/.test(item.id) && S.jsxs("a", { className: "imdb-rate-link", href: "https://www.imdb.com/title/" + item.id + "/", target: "_blank", rel: "noopener noreferrer", children: ["Bei IMDb bewerten", S.jsx("span", { "aria-hidden": true, children: "↗" })] })
+      ] })
+    ] }),
+    dialogOpen && S.jsx(ListDialog, { mode: "assign", item, onClose: () => setDialogOpen(false), onSaved: afterSave }),
+    notice && S.jsx(StreamfinderNotice, { error: notice.error, eventKey: notice, children: notice.text })
   ] });
 }

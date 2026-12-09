@@ -152,8 +152,27 @@
 .detail .back .button-label { gap: 4px; }
 .detail .back .nav-icon { width: 13px; height: 13px; }
 .detail .back:focus-visible { outline: 2px solid #b9d8ff; outline-offset: 2px; }
-.detail-poster { position: relative; min-height: 48px; }
-.detail-poster > .back { position: absolute; inset: 8px auto auto 8px; z-index: 1; margin: 0; }
+.detail-image { position: relative; min-height: 60px; }
+.detail-image picture, .detail-image .backdrop { display: block; }
+.detail-image picture:not(.has-backdrop) { display: none; }
+.detail-image-actions {
+  position: absolute; inset: 12px 12px auto; display: flex;
+  align-items: flex-start; justify-content: space-between; gap: 8px; pointer-events: none;
+}
+.detail-image-actions > button { pointer-events: auto; box-shadow: 0 2px 8px #0005; }
+.detail-image-actions .back { margin: 0; }
+.detail-list-action {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 32px; padding: 5px 10px; border: 1px solid #e8abcc70; border-radius: 999px;
+  background: #221928f2; color: #f9e4f0; font: inherit; font-size: .75rem; cursor: pointer;
+}
+.detail-list-action:hover { background: #382138; border-color: #efb7d6; }
+.detail-list-action:focus-visible { outline: 2px solid #ffc9e6; outline-offset: 2px; }
+.detail-list-action .nav-icon { width: 14px; height: 14px; }
+.detail-list-count {
+  display: inline-grid; place-items: center; min-width: 19px; height: 19px; padding: 0 4px;
+  border-radius: 999px; background: #62354e; color: #ffdeef; font-variant-numeric: tabular-nums; line-height: 1;
+}
 .detail-copy { min-width: 0; }
 .detail-saved-lists { margin: 8px 0; font-size: .8125rem; color: #b7c5d8; line-height: 1.5; overflow-wrap: anywhere; }
 .detail-saved-lists strong { font-weight: 500; color: #ead4e9; }
@@ -301,7 +320,12 @@
 .preview-action:disabled { opacity: .7; }
 @media (max-width: 560px) {
   .page.narrow, .detail-grid { padding: 8px; }
-  .detail-assignment > .list-trigger { width: 100%; }
+  .detail-image { margin: 8px 8px 0; border-radius: 24px; overflow: hidden; min-height: 52px; }
+  .detail-image picture { display: none; }
+  .detail-image picture.has-poster { display: block; }
+  .detail-image .backdrop { height: auto; opacity: 1; }
+  .detail-image-actions { inset: 8px 8px auto; }
+  .detail-grid > .detail-poster { display: none; }
   .preview-tags li, .preview-actions .preview-action { border-radius: 8px; }
   .preview-actions .preview-action {
     min-height: 36px;
