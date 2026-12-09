@@ -7353,6 +7353,9 @@ const searchIconPath = "M21 21l-4.5-4.5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1
 function MVButtonLabel({ icon, children }) {
   const paths = {
     search: searchIconPath,
+    clapperboard: "M3 11h18v9H3zM3 11 2 6l17-4 1 5zM7 5l3 4m3-5 3 4",
+    star: "m12 3 2.8 5.7 6.3.9-4.5 4.4 1.1 6.2-5.7-3-5.7 3 1.1-6.2L3 9.6l6.2-.9z",
+    ensemble: "M14 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM3 20v-1a6 6 0 0 1 6-6h3a6 6 0 0 1 6 6v1M17 5a3.5 3.5 0 0 1 0 6m2 3a5 5 0 0 1 3 5",
     movie: "M3 5h18v14H3zM7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4",
     tv: "M3 4.5h18v12H3zM8 19.5h8M12 16.5v3",
     back: "M20 12H4m7-7-7 7 7 7",
@@ -7721,14 +7724,14 @@ fy.createRoot(document.getElementById("root")).render(S.jsx(P.StrictMode, { chil
 function DetailCredits({ credits }) {
   if (!credits) return null;
   const groups = [
-    ["Regie", credits.directors],
-    ["Hauptbesetzung", credits.cast],
-    [credits.cast?.length ? "Weitere Besetzung" : "Besetzung", credits.other_cast],
-    ["Drehbuch", credits.writers]
+    ["Regie", credits.directors, "clapperboard"],
+    ["Hauptbesetzung", credits.cast, "star"],
+    [credits.cast?.length ? "Weitere Besetzung" : "Besetzung", credits.other_cast, "ensemble"],
+    ["Drehbuch", credits.writers, "edit"]
   ].filter(([, names]) => names?.length);
   if (!groups.length) return null;
-  return S.jsx("dl", { className: "detail-credits", "aria-label": "Mitwirkende", children: groups.map(([label, names]) =>
-    S.jsxs("div", { children: [S.jsx("dt", { children: label }), S.jsx("dd", { children: names.join(", ") })] }, label)
+  return S.jsx("dl", { className: "detail-credits", "aria-label": "Mitwirkende", children: groups.map(([label, names, icon]) =>
+    S.jsxs("div", { children: [S.jsx("dt", { children: S.jsx(MVButtonLabel, { icon, children: label }) }), S.jsx("dd", { children: names.join(", ") })] }, label)
   ) });
 }
 function DetailContent({ item, backButton }) {
