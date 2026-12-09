@@ -99,9 +99,7 @@ export function createListControls(React, api, Notice, IconLabel) {
     function submitLabel() {
       if (saving) return "Wird gespeichert …";
       if (page === "name") return item ? "Liste speichern und " + noun + " hinzufügen" : "Liste speichern";
-      if (!removedIds.length) return noun + " hinzufügen";
-      if (addedIds.length) return "Änderungen speichern";
-      return removedIds.length === 1 ? "Aus dieser Liste entfernen" : `Aus ${removedIds.length} Listen entfernen`;
+      return savedIds.length ? "Speichern" : noun + " hinzufügen";
     }
 
     async function save(event) {
