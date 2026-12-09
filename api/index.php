@@ -258,6 +258,43 @@ if ($action === 'logout' && $method === 'POST') {
     respond(['ok' => true, 'csrf' => $_SESSION['streamfinder_csrf']]);
 }
 
+if ($action === 'list-share' && in_array($method, ['POST', 'DELETE'], true)) {
+    $user_id = require_user();
+    $list_id = (int)(body()['list_id'] ?? 0);
+    $list = owned_list($list_id, $user_id);
+    if (!$list) respond(['error'=>'Liste nicht gefunden.'], 404);
+    if ($list_id === ensure_default_list($user_id)) respond(['error'=>'Bitte wähle eine selbst erstellte Liste.'], 422);
+    if ($method === 'DELETE') {
+        statement('DELETE FROM sf_list_shares WHERE list_id=? AND EXISTS
+            (SELECT 1 FROM wp_streamfinder_lists WHERE id=? AND user_id=?)', [$list_id,$list_id,$user_id]);
+        respond(['ok'=>true]);
+    }
+    $db = streamfinder_db();
+    $db->beginTransaction();
+    statement('INSERT INTO sf_list_shares (list_id,token)
+        SELECT id,? FROM wp_streamfinder_lists WHERE id=? AND user_id=?
+        ON CONFLICT(list_id) DO NOTHING', [bin2hex(random_bytes(24)), $list_id, $user_id]);
+    $token = statement('SELECT token FROM sf_list_shares WHERE list_id=?', [$list_id])->fetchColumn();
+    $db->commit();
+    if (!$token) respond(['error'=>'Liste nicht gefunden.'], 404);
+    respond(['token'=>$token]);
+}
+
+if ($action === 'shared-list' && $method === 'GET') {
+    $token = (string)($_GET['token'] ?? '');
+    $missing = ['error'=>'Diese Liste ist nicht verfügbar. Der Freigabelink ist ungültig oder wurde aufgehoben.'];
+    if (!preg_match('/^[a-f0-9]{48}$/D', $token)) respond($missing, 404);
+    $db = streamfinder_db();
+    $db->beginTransaction();
+    $list = statement('SELECT l.id,l.user_id,l.name FROM sf_list_shares s JOIN wp_streamfinder_lists l ON l.id=s.list_id
+        WHERE s.token=?', [$token])->fetch();
+    if (!$list) { $db->commit(); respond($missing, 404); }
+    $items = statement('SELECT media_id AS id,media_type AS type,title,year,poster FROM wp_streamfinder_items
+        WHERE list_id=? AND user_id=? ORDER BY created_at DESC,id DESC', [$list['id'],$list['user_id']])->fetchAll();
+    $db->commit();
+    respond(['name'=>$list['name'], 'items'=>$items]);
+}
+
 if ($action === 'lists' && $method === 'GET') {
     $user_id = require_user();
     ensure_default_list($user_id);

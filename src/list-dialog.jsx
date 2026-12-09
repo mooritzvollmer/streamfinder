@@ -9,7 +9,7 @@ export function createListControls(React, api, Notice, IconLabel) {
     </button>;
   }
 
-  function ListToolbar({ list, count, onBrowse, onCreate, onRename, onDelete, canDelete }) {
+  function ListToolbar({ list, count, shareControl, onBrowse, onCreate, onRename, onDelete, canDelete }) {
     const menu = useRef(null);
     const trigger = useRef(null);
     const [expanded, setExpanded] = useState(false);
@@ -42,6 +42,7 @@ export function createListControls(React, api, Notice, IconLabel) {
       <div className="list-tools-row">
         <ListTrigger onClick={onBrowse} label={name ? "Liste wechseln: " + name : "Liste auswählen"}>{name || "Liste auswählen"}</ListTrigger>
         <div className="list-commands">
+          {shareControl}
           <button type="button" className="list-create" aria-haspopup="dialog" onClick={onCreate}><IconLabel icon="add">Neue Liste</IconLabel></button>
           {list && list.name !== "watchlist" && <div ref={menu} className="list-more" onBlur={event => {
             if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setExpanded(false);
