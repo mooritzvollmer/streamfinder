@@ -1,6 +1,6 @@
 // Current PHP/session-based live application recovered on 2026-11-09.
 import "./current-style.css";
-import { Availability } from "./availability.jsx";
+import { Availability, DetailFooter } from "./availability.jsx";
 import { createListControls } from "./list-dialog.jsx";
 (function() {
   const N = document.createElement("link").relList;
@@ -7828,6 +7828,7 @@ function DetailContent({ item, backButton }) {
         S.jsx(Availability, { title: item })
       ] })
     ] }),
+    S.jsx(DetailFooter, { title: item }),
     dialogOpen && S.jsx(ListDialog, { mode: "assign", item, onClose: () => setDialogOpen(false), onSaved: afterSave }),
     notice && S.jsx(StreamfinderNotice, { error: notice.error, eventKey: notice, children: notice.text })
   ] });

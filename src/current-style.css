@@ -231,9 +231,12 @@
 .stream-options > summary:focus-visible { outline: 2px solid #b9d8ff; outline-offset: 2px; }
 .stream-options[open] > summary .nav-icon { transform: rotate(180deg); }
 .stream-options > .stream-services { margin-top: 8px; }
+.detail-grid:has(+ .stream-source) { padding-bottom: var(--detail-section-gap); }
+.stream-availability > :last-child { margin-bottom: 0; }
 .stream-source {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px;
-  margin: 12px 0 20px; font-size: .75rem; line-height: 1.5; color: #9eacc2;
+  display: flex; flex-flow: row wrap; align-items: baseline; gap: 4px 16px;
+  margin: 0; padding: 14px 20px 24px; border-top: 1px solid #9aacc42b;
+  font-size: .75rem; line-height: 1.5; color: #9eacc2;
 }
 .stream-attribution { opacity: .6; }
 .stream-source a { color: #c6d9f6; text-decoration: underline; text-underline-offset: 3px; }

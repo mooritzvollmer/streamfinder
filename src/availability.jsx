@@ -60,8 +60,16 @@ function ServiceGrid({ services }) {
   )}</ul>;
 }
 
-export function Availability({ title }) {
+export function DetailFooter({ title }) {
   const hasImdbLink = /^tt\d+$/.test(title.id);
+  if (!hasImdbLink && !title.offer_source) return null;
+  return <footer className="stream-source">
+    {hasImdbLink && <a href={`https://www.imdb.com/title/${title.id}/`} target="_blank" rel="noopener noreferrer">{title.type === "tv" ? "Serie" : "Film"} bei IMDb bewerten</a>}
+    {title.offer_source && <span className="stream-attribution">Angebote von <a href={title.offer_source} target="_blank" rel="noopener noreferrer">JustWatch</a></span>}
+  </footer>;
+}
+
+export function Availability({ title }) {
   const subscriptions = [], otherOffers = [];
   for (const provider of title.providers ?? []) {
     const options = provider.options ?? (provider.offer || "").split(",").map(value => ({
@@ -97,9 +105,5 @@ export function Availability({ title }) {
       </summary>
       <ServiceGrid services={otherOffers}/>
     </details>}
-    {(hasImdbLink || title.offer_source) && <p className="stream-source">
-      {hasImdbLink && <a href={`https://www.imdb.com/title/${title.id}/`} target="_blank" rel="noopener noreferrer">{title.type === "tv" ? "Serie" : "Film"} bei IMDb bewerten</a>}
-      {title.offer_source && <span className="stream-attribution">Angebote von <a href={title.offer_source} target="_blank" rel="noopener noreferrer">JustWatch</a></span>}
-    </p>}
   </section>;
 }
