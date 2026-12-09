@@ -143,18 +143,17 @@
   text-underline-offset: 3px;
 }
 .imdb-rate-link:hover { background: #d093ba20; color: #ffe2f2; }
-.detail > .back {
+.detail .back {
   display: flex; width: fit-content; min-height: 28px;
   margin: 10px 0 0 12px; padding: 3px 9px;
   font-size: .75rem; line-height: 1.2;
   background: #10192be8; border-color: #9eb4d338;
 }
-.detail > .back .button-label { gap: 4px; }
-.detail > .back .nav-icon { width: 13px; height: 13px; }
-.detail > .back:focus-visible { outline: 2px solid #b9d8ff; outline-offset: 2px; }
-@media (width > 560px) {
-  .detail:has(> .backdrop) > .back { position: absolute; inset: 0 auto auto 0; z-index: 1; }
-}
+.detail .back .button-label { gap: 4px; }
+.detail .back .nav-icon { width: 13px; height: 13px; }
+.detail .back:focus-visible { outline: 2px solid #b9d8ff; outline-offset: 2px; }
+.detail-poster { position: relative; min-height: 48px; }
+.detail-poster > .back { position: absolute; inset: 8px auto auto 8px; z-index: 1; margin: 0; }
 .detail-copy { min-width: 0; }
 .detail-saved-lists { margin: 8px 0; font-size: .8125rem; color: #b7c5d8; line-height: 1.5; overflow-wrap: anywhere; }
 .detail-saved-lists strong { font-weight: 500; color: #ead4e9; }
