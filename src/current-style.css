@@ -183,7 +183,7 @@
 .stream-availability h2 { margin: 0 0 12px; }
 .stream-availability ul { list-style: none; padding: 0; margin: 0; }
 .stream-services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.stream-services > li {
+.stream-services > li, .stream-options-preview {
   min-width: 0; padding: 9px 11px;
   border: 1px solid #8eadd537; border-radius: 12px;
   background: linear-gradient(135deg, #1a263c, #111b2c 80%);
@@ -196,7 +196,7 @@
 }
 .service-logo:has(img:not([hidden])) > span, .service-logo img[hidden] { display: none; }
 .service-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.service-heading h3 { margin: 0; color: #f1f5ff; font-size: .875rem; overflow-wrap: anywhere; }
+.service-heading h3, .service-heading .service-name { margin: 0; color: #f1f5ff; font-size: .875rem; overflow-wrap: anywhere; }
 .service-offers { border-top: 1px solid #94add12e; }
 .service-offers li + li { border-top: 1px solid #94add117; }
 .service-offer {
@@ -211,8 +211,19 @@
 .service-offer:focus-visible { outline: 2px solid #b9d8ff; outline-offset: 2px; border-radius: 4px; }
 .stream-options { margin-top: 10px; }
 .stream-options > summary {
-  display: inline-flex; align-items: center; min-height: 30px;
-  gap: 6px; cursor: pointer; list-style: none;
+  display: block; width: calc((100% - 8px) / 2); cursor: pointer; list-style: none;
+}
+.stream-options-label { display: inline-flex; align-items: center; min-height: 30px; gap: 6px; }
+.stream-options-preview {
+  display: block; box-sizing: border-box; max-height: 76px; margin-top: 8px; overflow: hidden;
+  font-weight: normal; mask-image: linear-gradient(to bottom, rgb(0 0 0 / 85%), transparent);
+}
+.stream-options-preview .service-offers { display: block; }
+.stream-options-preview .service-name { font-weight: 700; }
+.stream-options[open] > summary { width: fit-content; }
+.stream-options[open] .stream-options-preview { display: none; }
+@media (max-width: 700px) {
+  .stream-options:not([open]) > summary { width: 100%; }
 }
 .stream-options > summary::-webkit-details-marker { display: none; }
 .stream-options > summary:hover .nav-icon { color: #e8bbd2; }

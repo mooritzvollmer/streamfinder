@@ -16,21 +16,23 @@ function ServiceLogo({ name, url }) {
   </span>;
 }
 
-function OfferLink({ option, provider }) {
+function ServiceOffer({ option, provider, preview = false }) {
   const { kind, cents, seasons, link } = option;
   const label = offerLabels[kind] || "Angebot beim Anbieter prüfen";
   const paid = kind === "BUY" || kind === "RENT";
   const price = paid ? (Number.isInteger(cents) ? "ab " + euro.format(cents / 100) : "Preis beim Anbieter") : "";
   const coverage = seasons > 0 ? seasons + (seasons === 1 ? " Staffel" : " Staffeln") : "";
-  return <a className="service-offer" href={link} target="_blank" rel="noopener noreferrer"
-    aria-label={[provider, label, price, coverage].filter(Boolean).join(" · ")}>
+  const Element = preview ? "span" : "a";
+  const linkProps = preview ? {} : { href: link, target: "_blank", rel: "noopener noreferrer",
+    "aria-label": [provider, label, price, coverage].filter(Boolean).join(" · ") };
+  return <Element className="service-offer" {...linkProps}>
     <span className="offer-terms">
       <span className={["FLATRATE", "SUBSCRIPTION", "FREE", "ADS"].includes(kind) ? "offer-included" : undefined}>{label}</span>
       {coverage && <small>{coverage}</small>}
     </span>
     {price && <span className="offer-price">{price}</span>}
     <span className="offer-arrow" aria-hidden="true">↗</span>
-  </a>;
+  </Element>;
 }
 
 function ServiceGrid({ services }) {
@@ -41,7 +43,7 @@ function ServiceGrid({ services }) {
         <h3>{provider.provider_name}</h3>
       </div>
       <ul className="service-offers">{options.map(option => <li key={option.kind + "-" + (option.seasons || 0)}>
-        <OfferLink option={option} provider={provider.provider_name}/>
+        <ServiceOffer option={option} provider={provider.provider_name}/>
       </li>)}</ul>
     </li>
   )}</ul>;
@@ -63,14 +65,24 @@ export function Availability({ title }) {
     if (other.length) otherOffers.push({ provider, options: other });
   }
 
+  const firstOffer = otherOffers[0];
   return <section className="stream-availability" aria-labelledby="availability-heading">
     <h2 id="availability-heading">Verfügbar bei...</h2>
     {subscriptions.length > 0 ? <ServiceGrid services={subscriptions}/> :
       <p>{title.offers_unavailable ? "Die Anbieterangebote sind gerade nicht abrufbar." :
         otherOffers.length ? "Derzeit ist kein Abo-Angebot gemeldet." : "Für diesen Titel sind derzeit keine deutschen Streamingangebote gemeldet."}</p>}
-    {otherOffers.length > 0 && <details className="stream-options" key={title.id}>
-      <summary>Weitere Optionen
-        <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    {firstOffer && <details className="stream-options" key={title.id}>
+      <summary>
+        <span className="stream-options-label">Weitere Optionen
+          <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </span>
+        <span className="stream-options-preview" aria-hidden="true">
+          <span className="service-heading">
+            <ServiceLogo name={firstOffer.provider.provider_name} url={firstOffer.provider.logo}/>
+            <span className="service-name">{firstOffer.provider.provider_name}</span>
+          </span>
+          <span className="service-offers"><ServiceOffer preview option={firstOffer.options[0]}/></span>
+        </span>
       </summary>
       <ServiceGrid services={otherOffers}/>
     </details>}
