@@ -289,6 +289,7 @@
 .preview-action:focus-visible { outline: 2px solid #b9d8ff; outline-offset: 2px; }
 .preview-action:disabled { opacity: .7; }
 @media (max-width: 560px) {
+  .detail-assignment > .list-trigger { width: 100%; }
   .preview-tags li, .preview-actions .preview-action { border-radius: 8px; }
   .preview-actions .preview-action {
     min-height: 36px;
