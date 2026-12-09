@@ -204,7 +204,8 @@
   color: #c6d9f6; font-size: .8125rem; line-height: 1.35; text-decoration: none;
 }
 .offer-terms { display: grid; flex: 1; min-width: 0; gap: 2px; }
-.offer-included { color: #a4dec9; }
+.offer-included { display: inline-flex; align-items: center; gap: 5px; color: #a4dec9; }
+.offer-check { flex: none; width: 14px; height: 14px; }
 .offer-terms small, .offer-arrow { color: #a5b4cb; }
 .offer-price { color: #f0dfc2; font-weight: 550; font-variant-numeric: tabular-nums; text-align: end; }
 .service-offer:hover .offer-terms, .service-offer:focus-visible .offer-terms { text-decoration: underline; text-underline-offset: 3px; }

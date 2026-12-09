@@ -7,6 +7,10 @@ const offerLabels = {
 };
 const euro = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
 
+function isSubscription(kind) {
+  return kind === "FLATRATE" || kind === "SUBSCRIPTION";
+}
+
 function ServiceLogo({ name, url }) {
   const initials = name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase();
   return <span className="service-logo" aria-hidden="true">
@@ -19,6 +23,7 @@ function ServiceLogo({ name, url }) {
 function ServiceOffer({ option, provider, preview = false }) {
   const { kind, cents, seasons, link } = option;
   const label = offerLabels[kind] || "Angebot beim Anbieter prüfen";
+  const subscription = isSubscription(kind);
   const paid = kind === "BUY" || kind === "RENT";
   const price = paid ? (Number.isInteger(cents) ? "ab " + euro.format(cents / 100) : "Preis beim Anbieter") : "";
   const coverage = seasons > 0 ? seasons + (seasons === 1 ? " Staffel" : " Staffeln") : "";
@@ -27,7 +32,13 @@ function ServiceOffer({ option, provider, preview = false }) {
     "aria-label": [provider, label, price, coverage].filter(Boolean).join(" · ") };
   return <Element className="service-offer" {...linkProps}>
     <span className="offer-terms">
-      <span className={["FLATRATE", "SUBSCRIPTION", "FREE", "ADS"].includes(kind) ? "offer-included" : undefined}>{label}</span>
+      <span className={subscription || kind === "FREE" || kind === "ADS" ? "offer-included" : undefined}>
+        {subscription && <svg className="offer-check" viewBox="0 0 16 16" aria-hidden="true">
+          <circle cx="8" cy="8" r="7" fill="currentColor" fillOpacity=".12" stroke="currentColor" strokeOpacity=".65"/>
+          <path d="m4.5 8 2.3 2.3 4.7-4.8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>}
+        <span>{label}</span>
+      </span>
       {coverage && <small>{coverage}</small>}
     </span>
     {price && <span className="offer-price">{price}</span>}
@@ -58,7 +69,7 @@ export function Availability({ title }) {
     }));
     const included = [], other = [];
     for (const option of options) {
-      if (option.kind === "FLATRATE" || option.kind === "SUBSCRIPTION") included.push(option);
+      if (isSubscription(option.kind)) included.push(option);
       else other.push(option);
     }
     if (included.length) subscriptions.push({ provider, options: included });
