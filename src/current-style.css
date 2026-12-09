@@ -347,7 +347,7 @@
   .detail-image picture { display: none; }
   .detail-image picture.has-poster { display: block; }
   .detail-image .backdrop { height: auto; opacity: 1; }
-  .detail-grid { padding-top: 16px; }
+  .detail-grid { padding-top: 24px; }
   .detail-heading { gap: 16px; }
   .detail-heading .detail-share-row { align-items: flex-start; }
   .detail-image-actions {
