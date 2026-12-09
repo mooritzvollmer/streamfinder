@@ -1,6 +1,6 @@
 // Current PHP/session-based live application recovered on 2026-11-09.
 import "./current-style.css";
-import { createSharing } from "./sharing.jsx";
+import { createSharing, sharedListToken } from "./sharing.jsx";
 import { Availability, DetailFooter } from "./availability.jsx";
 import { createListControls } from "./list-dialog.jsx";
 (function() {
@@ -7345,7 +7345,8 @@ function my() {
     return addEventListener("popstate", H), () => removeEventListener("popstate", H);
   }, []);
   const N = new URLSearchParams(location.search);
-  if (location.pathname === "/" && N.has("liste")) return S.jsx(SharedList, { token: N.get("liste") }, N.get("liste"));
+  const listToken = sharedListToken(location);
+  if (listToken !== null) return S.jsx(SharedList, { token: listToken }, listToken);
   return location.pathname.replace(/\/+$/, "") === "/title" && N.get("id") ? S.jsx(ry, {}) : S.jsx(yy, {});
 }
 function vy({ user: T, onLogin: N, onLogout: H }) {

@@ -273,7 +273,7 @@ if ($action === 'list-share' && in_array($method, ['POST', 'DELETE'], true)) {
     $db->beginTransaction();
     statement('INSERT INTO sf_list_shares (list_id,token)
         SELECT id,? FROM wp_streamfinder_lists WHERE id=? AND user_id=?
-        ON CONFLICT(list_id) DO NOTHING', [bin2hex(random_bytes(24)), $list_id, $user_id]);
+        ON CONFLICT(list_id) DO NOTHING', [bin2hex(random_bytes(12)), $list_id, $user_id]);
     $token = statement('SELECT token FROM sf_list_shares WHERE list_id=?', [$list_id])->fetchColumn();
     $db->commit();
     if (!$token) respond(['error'=>'Liste nicht gefunden.'], 404);
@@ -283,7 +283,7 @@ if ($action === 'list-share' && in_array($method, ['POST', 'DELETE'], true)) {
 if ($action === 'shared-list' && $method === 'GET') {
     $token = (string)($_GET['token'] ?? '');
     $missing = ['error'=>'Diese Liste ist nicht verfügbar. Der Freigabelink ist ungültig oder wurde aufgehoben.'];
-    if (!preg_match('/^[a-f0-9]{48}$/D', $token)) respond($missing, 404);
+    if (!preg_match('/^(?:[a-f0-9]{24}|[a-f0-9]{48})$/D', $token)) respond($missing, 404);
     $db = streamfinder_db();
     $db->beginTransaction();
     $list = statement('SELECT l.id,l.user_id,l.name FROM sf_list_shares s JOIN wp_streamfinder_lists l ON l.id=s.list_id

@@ -1,3 +1,23 @@
+const urlLetters = { ä: "ae", ö: "oe", ü: "ue", ß: "ss" };
+
+function sharedListPath(name, token) {
+  const slug = name.toLowerCase().replace(/[äöüß]/g, letter => urlLetters[letter])
+    .normalize("NFKD").replace(/\p{M}/gu, "").replace(/[^a-z0-9]+/g, "-")
+    .slice(0, 60).replace(/^-+|-+$/g, "") || "watchlist";
+  const bytes = token.match(/../g).map(pair => parseInt(pair, 16));
+  const code = btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_");
+  return "/liste/" + slug + "/" + code;
+}
+
+export function sharedListToken(location) {
+  if (location.pathname === "/") return new URLSearchParams(location.search).get("liste");
+  if (!location.pathname.startsWith("/liste/")) return null;
+  const match = /^\/liste\/[^/]+\/([A-Za-z0-9_-]{16}|[A-Za-z0-9_-]{32})\/?$/.exec(location.pathname);
+  if (!match) return "";
+  const bytes = atob(match[1].replace(/-/g, "+").replace(/_/g, "/"));
+  return Array.from(bytes, byte => byte.charCodeAt(0).toString(16).padStart(2, "0")).join("");
+}
+
 export function createSharing(React, api, IconLabel, Page, Notice) {
   const { useEffect, useRef, useState } = React;
 
@@ -26,7 +46,7 @@ export function createSharing(React, api, IconLabel, Page, Notice) {
       setBusy(true);
       try {
         const { token } = await api("list-share", { method: "POST", body: { list_id: list.id } });
-        url.searchParams.set("liste", token);
+        url.pathname = sharedListPath(list.name, token);
         setShare({ title: list.name, text: "Schau mal in meine Watchlist „" + list.name + "“ bei Streamfinder!", url: url.href });
       } catch (error) { notify({ text: error.message, error: true }); }
       finally { setBusy(false); }
@@ -78,7 +98,10 @@ export function createSharing(React, api, IconLabel, Page, Notice) {
     useEffect(() => {
       const controller = new AbortController();
       api("shared-list", { query: { token }, signal: controller.signal }).then(result => {
-        if (!controller.signal.aborted) setData(result);
+        if (controller.signal.aborted) return;
+        setData(result);
+        const path = sharedListPath(result.name, token);
+        if (location.pathname !== path) history.replaceState(history.state, "", path);
       }).catch(e => { if (!controller.signal.aborted) setError(e.message); });
       return () => controller.abort();
     }, [token]);
