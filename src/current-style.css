@@ -175,10 +175,10 @@
 }
 .detail-sidebar, .detail-copy { min-width: 0; }
 .detail-sidebar .detail-poster img { display: block; }
-.detail-credits { margin: 16px 0 0; padding: 0; color: #d3dded; overflow-wrap: anywhere; }
+.detail-credits { margin: 16px 0 0; padding: 0; color: #bbb3c1; overflow-wrap: anywhere; }
 .detail-credits > div + div { margin-top: 12px; }
-.detail-credits dt { color: #aab8cf; font-size: .75rem; font-weight: 600; }
-.detail-credits dd { margin: 3px 0 0; font-size: .875rem; line-height: 1.5; }
+.detail-credits dt { color: #d0a6bc; font-size: .71875rem; font-weight: 600; }
+.detail-credits dd { margin: 3px 0 0; font-size: .8125rem; line-height: 1.5; }
 .detail-copy > .detail-credits { display: none; }
 .stream-availability { margin-top: 22px; }
 .stream-availability h2 { margin: 0 0 12px; color: #f1f5ff; font-size: 1.125rem; }
