@@ -139,7 +139,7 @@ export function createListControls(React, api, Notice, IconLabel) {
         {page === "name" ? <label className="list-name-label">Listenname
           <input ref={nameInput} value={name} onChange={event => setName(event.target.value)} maxLength={80} required disabled={saving}/>
         </label> : <>
-          {!data && !error && <p role="status">Listen werden geladen …</p>}
+          {!data && !error && <Notice delay={400}>Listen werden geladen …</Notice>}
           {data && <div className="dialog-choices">
             {[...data.lists].sort((a,b) => Number(b.id === data.default_list_id) - Number(a.id === data.default_list_id)).map(list => {
               const label = list.id === data.default_list_id ? "Allgemeine Watchlist" : list.name;
