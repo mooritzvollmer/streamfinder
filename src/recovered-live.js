@@ -1,5 +1,6 @@
 // Current PHP/session-based live application recovered on 2026-11-09.
 import "./current-style.css";
+import { AccountIntro } from "./account-intro.jsx";
 import { createSharing, sharedListToken } from "./sharing.jsx";
 import { Availability, DetailFooter } from "./availability.jsx";
 import { createListControls, ListCounts } from "./list-dialog.jsx";
@@ -7350,11 +7351,12 @@ function my() {
   return location.pathname.replace(/\/+$/, "") === "/title" && N.get("id") ? S.jsx(ry, {}) : S.jsx(yy, {});
 }
 function vy({ user: T, onLogin: N, onLogout: H }) {
-  return S.jsxs("nav", { className: "topbar", children: [S.jsxs("a", { className: "brand", href: "/", "aria-label": "Streamfinder Startseite", children: [S.jsx("img", { src: "/logo/mv_logo.svg", alt: "" }), S.jsxs("span", { children: ["Stream", S.jsx("strong", { children: "Finder" })] })] }), T ? S.jsxs("div", { className: "account", children: [S.jsxs("span", { className: "account-name", children: [S.jsx(Ay, {}), S.jsxs("span", { children: ["Hallo, ", S.jsx("b", { children: T.username })] })] }), S.jsxs("button", { className: "quiet logout-button", onClick: H, children: [S.jsx(py, {}), S.jsx("span", { children: "Logout" })] })] }) : S.jsxs("button", { className: "primary small login-button", onClick: N, children: [S.jsxs("svg", { className: "nav-icon", viewBox: "0 0 24 24", "aria-hidden": true, children: [S.jsx("circle", { cx: "12", cy: "8", r: "3.5" }), S.jsx("path", { d: "M5 21v-2a7 7 0 0 1 14 0v2" })] }), S.jsx("span", { children: "Login" })] })] });
+  return S.jsxs("nav", { className: "topbar", children: [S.jsxs("a", { className: "brand", href: "/", "aria-label": "Streamfinder Startseite", children: [S.jsx("img", { src: "/logo/mv_logo.svg", alt: "" }), S.jsxs("span", { children: ["Stream", S.jsx("strong", { children: "Finder" })] })] }), T ? S.jsxs("div", { className: "account", children: [S.jsxs("button", { className: "quiet logout-button", onClick: H, children: [S.jsx(py, {}), S.jsx("span", { children: "Logout" })] })] }) : S.jsxs("button", { className: "primary small login-button", onClick: N, children: [S.jsxs("svg", { className: "nav-icon", viewBox: "0 0 24 24", "aria-hidden": true, children: [S.jsx("circle", { cx: "12", cy: "8", r: "3.5" }), S.jsx("path", { d: "M5 21v-2a7 7 0 0 1 14 0v2" })] }), S.jsx("span", { children: "Login" })] })] });
 }
 const searchIconPath = "M21 21l-4.5-4.5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0";
 function MVButtonLabel({ icon, children }) {
   const paths = {
+    dice: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM7 7h.01M17 7h.01M12 12h.01M7 17h.01M17 17h.01",
     share: "M8 11l8-5M8 13l8 5M8 12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm12-7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm0 14a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z",
     search: searchIconPath,
     clapperboard: "M3 11h18v9H3zM3 11 2 6l17-4 1 5zM7 5l3 4m3-5 3 4",
@@ -7417,6 +7419,8 @@ function SearchField({ value, onChange, canClear }) {
 }
 function yy() {
   const returnView = P.useRef(history.state?.streamfinderView ?? null);
+  const [drawn, setDrawn] = P.useState(returnView.current?.drawn ?? null);
+  const itemsRequest = P.useRef(0);
   const [loadedListId, setLoadedListId] = P.useState(null);
   const [listSummary, setListSummary] = P.useState(null);
   const [dialog, setDialog] = P.useState(null);
@@ -7431,7 +7435,9 @@ function yy() {
     if (il === undefined) return;
     il ? Q() : (setListSummary(null), cl([]), bl(null), K(Mo()));
   }, [il]), P.useEffect(() => {
-    il && J && Rl(J);
+    if (il && J) Rl(J);
+    else { setLoadedListId(null); lt(false); }
+    return () => { itemsRequest.current++; };
   }, [il, J]), P.useEffect(() => {
     if (il === null) dy(A);
   }, [A, il]);
@@ -7471,15 +7477,17 @@ function yy() {
     }
   }
   async function Rl(_) {
+    const request = ++itemsRequest.current;
     lt(true);
     try {
       const { items: f } = await Il("items", { query: { list_id: _ } });
+      if (request !== itemsRequest.current) return;
       K(f.map(oy));
       setLoadedListId(_);
     } catch (f) {
-      setNotice({ text: f.message, error: true });
+      if (request === itemsRequest.current) setNotice({ text: f.message, error: true });
     } finally {
-      lt(false);
+      if (request === itemsRequest.current) lt(false);
     }
   }
   P.useEffect(() => {
@@ -7577,6 +7585,14 @@ function yy() {
   const busy = o === "search" ? searchPhase === "loading" : Xl;
   const totalTitles = il ? listSummary?.total : A.length;
   const currentList = C.find(list => list.id === J);
+  const drawItems = il && currentList && loadedListId === J && !Xl ? A : null;
+  const pick = drawn?.listId === J && drawn?.userId === il?.id ? drawItems?.find(item => It(item) === drawn.key) : null;
+  function drawTitle() {
+    if (!drawItems?.length) return;
+    const pool = pick && drawItems.length > 1 ? drawItems.filter(item => It(item) !== It(pick)) : drawItems;
+    const item = pool[Math.floor(Math.random() * pool.length)];
+    setDrawn({ listId: J, userId: il.id, key: It(item) });
+  }
   const M = (o === "search" ? yl : A).filter(item => Y === "all" || item.type === Y);
   const emptyList = o === "watchlist" && !M.length;
   const emptySearch = o === "search" && N.trim() && searchPhase === "settled" && !M.length;
@@ -7603,7 +7619,7 @@ function yy() {
 
   function ul(item) {
     const card = document.getElementById("preview-" + It(item));
-    const view = { tab: o, query: N, filter: Y, listId: J, scrollY: window.scrollY,
+    const view = { tab: o, query: N, filter: Y, listId: J, drawn, scrollY: window.scrollY,
       titleKey: It(item), cardTop: card?.getBoundingClientRect().top,
       focusDetails: document.activeElement === card?.querySelector(".preview-details") };
     history.scrollRestoration = "manual";
@@ -7612,7 +7628,7 @@ function yy() {
     dispatchEvent(new PopStateEvent("popstate"));
     window.scrollTo(0, 0);
   }
-  return S.jsxs(No, { children: [S.jsx(vy, { user: il, onLogin: () => xl(true), onLogout: tt }), dialog && il && S.jsx(ListDialog, { ...dialog, activeId: J, onClose: () => setDialog(null), onSaved: afterListSave, onBrowse: id => { bl(id); R("watchlist"); } }), mt && S.jsx(Sy, { onClose: () => xl(false), onAuthenticated: Pl }), S.jsxs("section", { className: "hero-grid", children: [S.jsxs("div", { className: "intro", children: [S.jsx("p", { className: "eyebrow", children: "Streamen, leihen, kaufen" }), S.jsxs("h1", { children: ["Was willst du ", S.jsx("em", { children: "heute" }), " sehen?"] }), S.jsx("p", { children: il ? `Organisiere Filme und Serien in beliebig vielen benannten Listen. Aktuell geöffnet: ${C.find((_) => _.id === J)?.name || "Watchlist"}.` : "Finde Filme und Serien und speichere deine Watchlist lokal. Mit einem Account kannst du mehrere benannte Listen geräteübergreifend verwalten." })] }), S.jsxs("div", { className: "panel", children: [S.jsxs("div", { className: "tabs", "data-selection": o === "watchlist" ? "watchlist" : "search", children: [S.jsx("button", { className: o === "search" ? "active" : "", "aria-pressed": o === "search", onClick: () => R("search"), children: S.jsx(MVButtonLabel, { icon: "search", children: "Suchen" }) }), S.jsxs("button", { className: o === "watchlist" ? "active" : "", "aria-pressed": o === "watchlist", onClick: () => R("watchlist"), children: [S.jsx(MVButtonLabel, { icon: il ? "lists" : "watchlist", children: il ? "Listen" : "Watchlist" }), totalTitles != null && S.jsx("b", { title: totalTitles + " Titel insgesamt", children: S.jsx("span", { className: "watchlist-count-value", children: totalTitles }) })] })] }), il === null && o === "watchlist" && S.jsxs("div", { className: "guest-list-tools", children: [S.jsx(ShareControl, { restricted: "Logg dich ein, um diese Funktion nutzen zu können.", notify: setNotice }), S.jsx(ListCounts, { items: A })] }), il && o === "watchlist" && S.jsx(ListToolbar, { list: currentList, items: J === loadedListId ? A : null, shareControl: S.jsx(ShareControl, { list: currentList, restricted: !currentList || currentList.name === "watchlist" ? "Wähle eine selbst erstellte Liste zum Teilen." : "", notify: setNotice }), onBrowse: () => setDialog({ mode: "browse" }), onCreate: () => setDialog({ mode: "create" }), onRename: xt, onDelete: _t, canDelete: C.length > 1 }, J), o === "search" && S.jsx(SearchField, { value: N, onChange: H, canClear: Boolean(N.trim()) && searchPhase !== "idle" }), S.jsx("div", { className: "filters", "data-filter": Y, children: [["all", "Alle"], ["movie", "Filme"], ["tv", "Serien"]].map(([_, f]) => S.jsx("button", { className: Y === _ ? "active" : "", "aria-pressed": Y === _, onClick: () => el(_), children: f }, _)) }), notice ? S.jsx(StreamfinderNotice, { error: notice.error, eventKey: notice, children: notice.text }) : statusText && S.jsx(StreamfinderNotice, { delay: busy ? 400 : 200, children: statusText }), S.jsxs("div", { className: "cards", children: [M.map((_) => S.jsx(PreviewCard, { item: _, listCount: listSummary?.counts?.[It(_)] || 0, onChooseLists: () => setDialog({ mode: "assign", item: _ }), signedIn: Boolean(il), saved: G.has(It(_)), watchlist: o === "watchlist", onOpen: () => ul(_), onAdd: () => saveLocal(_), onRemove: () => Pt(_), onWatched: () => yt(_) }, It(_)))] })] })] })] });
+  return S.jsxs(No, { children: [S.jsx(vy, { user: il, onLogin: () => xl(true), onLogout: tt }), dialog && il && S.jsx(ListDialog, { ...dialog, activeId: J, onClose: () => setDialog(null), onSaved: afterListSave, onBrowse: id => { bl(id); R("watchlist"); } }), mt && S.jsx(Sy, { onClose: () => xl(false), onAuthenticated: Pl }), S.jsxs("section", { className: "hero-grid", children: [il ? S.jsx(AccountIntro, { user: il, lists: C, currentId: J, summary: listSummary, items: drawItems, pick, onListChange: bl, onDraw: drawTitle, onOpen: ul, Hand: Ay, Label: MVButtonLabel }) : S.jsxs("div", { className: "intro", children: [S.jsx("p", { className: "eyebrow", children: "Streamen, leihen, kaufen" }), S.jsxs("h1", { children: ["Was willst du ", S.jsx("em", { children: "heute" }), " sehen?"] }), S.jsx("p", { children: "Finde Filme und Serien und speichere deine Watchlist lokal. Mit einem Account kannst du mehrere benannte Listen geräteübergreifend verwalten." })] }), S.jsxs("div", { className: "panel", children: [S.jsxs("div", { className: "tabs", "data-selection": o === "watchlist" ? "watchlist" : "search", children: [S.jsx("button", { className: o === "search" ? "active" : "", "aria-pressed": o === "search", onClick: () => R("search"), children: S.jsx(MVButtonLabel, { icon: "search", children: "Suchen" }) }), S.jsxs("button", { className: o === "watchlist" ? "active" : "", "aria-pressed": o === "watchlist", onClick: () => R("watchlist"), children: [S.jsx(MVButtonLabel, { icon: il ? "lists" : "watchlist", children: il ? "Listen" : "Watchlist" }), totalTitles != null && S.jsx("b", { title: totalTitles + " Titel insgesamt", children: S.jsx("span", { className: "watchlist-count-value", children: totalTitles }) })] })] }), il === null && o === "watchlist" && S.jsxs("div", { className: "guest-list-tools", children: [S.jsx(ShareControl, { restricted: "Logg dich ein, um diese Funktion nutzen zu können.", notify: setNotice }), S.jsx(ListCounts, { items: A })] }), il && o === "watchlist" && S.jsx(ListToolbar, { list: currentList, items: J === loadedListId ? A : null, shareControl: S.jsx(ShareControl, { list: currentList, restricted: !currentList || currentList.name === "watchlist" ? "Wähle eine selbst erstellte Liste zum Teilen." : "", notify: setNotice }), onBrowse: () => setDialog({ mode: "browse" }), onCreate: () => setDialog({ mode: "create" }), onRename: xt, onDelete: _t, canDelete: C.length > 1 }, J), o === "search" && S.jsx(SearchField, { value: N, onChange: H, canClear: Boolean(N.trim()) && searchPhase !== "idle" }), S.jsx("div", { className: "filters", "data-filter": Y, children: [["all", "Alle"], ["movie", "Filme"], ["tv", "Serien"]].map(([_, f]) => S.jsx("button", { className: Y === _ ? "active" : "", "aria-pressed": Y === _, onClick: () => el(_), children: f }, _)) }), notice ? S.jsx(StreamfinderNotice, { error: notice.error, eventKey: notice, children: notice.text }) : statusText && S.jsx(StreamfinderNotice, { delay: busy ? 400 : 200, children: statusText }), S.jsxs("div", { className: "cards", children: [M.map((_) => S.jsx(PreviewCard, { item: _, listCount: listSummary?.counts?.[It(_)] || 0, onChooseLists: () => setDialog({ mode: "assign", item: _ }), signedIn: Boolean(il), saved: G.has(It(_)), watchlist: o === "watchlist", onOpen: () => ul(_), onAdd: () => saveLocal(_), onRemove: () => Pt(_), onWatched: () => yt(_) }, It(_)))] })] })] })] });
 }
 function ImdbRating({ rating, detail = false }) {
   if (!Number.isFinite(rating) || rating < 1 || rating > 10) return null;
