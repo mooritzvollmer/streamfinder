@@ -174,8 +174,6 @@
   border-radius: 999px; background: #62354e; color: #ffdeef; font-variant-numeric: tabular-nums; line-height: 1;
 }
 .detail-copy { min-width: 0; }
-.detail-saved-lists { margin: 8px 0; font-size: .8125rem; color: #b7c5d8; line-height: 1.5; overflow-wrap: anywhere; }
-.detail-saved-lists strong { font-weight: 500; color: #ead4e9; }
 .stream-availability { margin-top: 22px; }
 .stream-availability h2 { margin: 0 0 12px; color: #f1f5ff; font-size: 1.125rem; }
 .stream-availability ul { list-style: none; padding: 0; margin: 0; }

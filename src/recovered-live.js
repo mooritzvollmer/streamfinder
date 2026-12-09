@@ -7802,9 +7802,6 @@ function DetailContent({ item, backButton }) {
         S.jsx("h1", { children: item.title }),
         item.genres?.length > 0 && S.jsx("div", { className: "genres", children: item.genres.map(genre => S.jsx("span", { children: genre }, genre)) }),
         S.jsx(DetailMetadata, { item }),
-        saved && S.jsxs("p", { className: "detail-saved-lists", children: [
-          "Gespeichert in: ", S.jsx("strong", { children: listNames.join(", ") })
-        ] }),
         item.overview && S.jsx("p", { className: "detail-overview", children: item.overview }),
         S.jsx(Availability, { title: item }),
         /^tt\d+$/.test(item.id) && S.jsxs("a", { className: "imdb-rate-link", href: "https://www.imdb.com/title/" + item.id + "/", target: "_blank", rel: "noopener noreferrer", children: ["Bei IMDb bewerten", S.jsx("span", { "aria-hidden": true, children: "↗" })] })
