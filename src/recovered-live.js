@@ -7818,9 +7818,11 @@ function DetailContent({ item, backButton }) {
         S.jsx(DetailCredits, { credits: item.credits })
       ] }),
       S.jsxs("div", { className: "detail-copy", children: [
-        S.jsx("h1", { children: item.title }),
-        item.genres?.length > 0 && S.jsx("div", { className: "genres", children: item.genres.map(genre => S.jsx("span", { children: genre }, genre)) }),
-        S.jsx(DetailMetadata, { item }),
+        S.jsxs("header", { className: "detail-heading", children: [
+          S.jsx("h1", { children: item.title }),
+          item.genres?.length > 0 && S.jsx("div", { className: "genres", children: item.genres.map(genre => S.jsx("span", { children: genre }, genre)) }),
+          S.jsx(DetailMetadata, { item })
+        ] }),
         item.overview && S.jsx("p", { className: "detail-overview", children: item.overview }),
         S.jsx(DetailCredits, { credits: item.credits }),
         S.jsx(Availability, { title: item }),
