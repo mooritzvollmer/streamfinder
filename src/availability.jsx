@@ -73,8 +73,8 @@ export function Availability({ title }) {
       <ServiceGrid services={otherOffers}/>
     </details>}
     {(hasImdbLink || title.offer_source) && <p className="stream-source">
-      {hasImdbLink && <a href={`https://www.imdb.com/title/${title.id}/`} target="_blank" rel="noopener noreferrer">Bei IMDb bewerten</a>}
-      {title.offer_source && <span>Angebote von <a href={title.offer_source} target="_blank" rel="noopener noreferrer">JustWatch</a></span>}
+      {hasImdbLink && <a href={`https://www.imdb.com/title/${title.id}/`} target="_blank" rel="noopener noreferrer">{title.type === "tv" ? "Serie" : "Film"} bei IMDb bewerten</a>}
+      {title.offer_source && <span className="stream-attribution">Angebote von <a href={title.offer_source} target="_blank" rel="noopener noreferrer">JustWatch</a></span>}
     </p>}
   </section>;
 }
