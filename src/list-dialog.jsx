@@ -1,3 +1,14 @@
+export function ListCounts({ items }) {
+  const movies = items.filter(item => item.type === "movie").length;
+  const series = items.filter(item => item.type === "tv").length;
+  if (!movies && !series) return null;
+  return <span className="list-total">
+    {movies > 0 && <><strong>{movies}</strong> Titel</>}
+    {movies > 0 && series > 0 && " und "}
+    {series > 0 && <><strong>{series}</strong> {series === 1 ? "Serie" : "Serien"}</>}
+  </span>;
+}
+
 export function createListControls(React, api, Notice, IconLabel) {
   const { useEffect, useRef, useState } = React;
 
@@ -9,7 +20,7 @@ export function createListControls(React, api, Notice, IconLabel) {
     </button>;
   }
 
-  function ListToolbar({ list, count, shareControl, onBrowse, onCreate, onRename, onDelete, canDelete }) {
+  function ListToolbar({ list, items, shareControl, onBrowse, onCreate, onRename, onDelete, canDelete }) {
     const menu = useRef(null);
     const trigger = useRef(null);
     const [expanded, setExpanded] = useState(false);
@@ -38,7 +49,7 @@ export function createListControls(React, api, Notice, IconLabel) {
     }
     const name = list?.name === "watchlist" ? "Allgemeine Watchlist" : list?.name;
     return <section className="list-tools" aria-label="Listenverwaltung">
-      <div className="list-tools-caption"><span>Aktuelle Liste</span>{list && <span className="list-total">{count} Titel</span>}</div>
+      <div className="list-tools-caption"><span>Aktuelle Liste</span>{list && items && <ListCounts items={items}/>}</div>
       <div className="list-tools-row">
         <ListTrigger onClick={onBrowse} label={name ? "Liste wechseln: " + name : "Liste auswählen"}>{name || "Liste auswählen"}</ListTrigger>
         <div className="list-commands">
