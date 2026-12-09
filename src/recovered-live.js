@@ -7701,7 +7701,7 @@ function No({ children: T, narrow: N }) {
       S.jsxs("b", { children: ["Stream", S.jsx("strong", { children: "Finder" })] })
     ] }),
     S.jsx("p", { className: "footer-thanks", children: "Danke, dass du mein Tool nutzt." }),
-    H !== null && S.jsxs("p", { className: "user-count", children: [S.jsx("span", { className: "footer-count", children: H.toLocaleString("de-DE") }), " registrierte Nutzer:innen"] }),
+    H !== null && S.jsxs("p", { className: "user-count", children: [S.jsx("span", { className: "footer-count", children: H.toLocaleString("de-DE") }), " ", S.jsx("span", { children: "registrierte Nutzer:innen" })] }),
     S.jsx("p", { className: "footer-sources", children: "Datenquellen: IMDb, Cinemeta, JustWatch und WatchHub. Anbieterinformationen können sich kurzfristig ändern." }),
     S.jsxs("nav", { "aria-label": "Über die Web-App und Rechtliches", children: [
       S.jsx("a", { href: "https://moritzvollmer.de/", children: "Eine Web-App von Moritz Vollmer" }),
