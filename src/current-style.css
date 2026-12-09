@@ -209,7 +209,7 @@
 .offer-price { color: #f0dfc2; font-weight: 550; font-variant-numeric: tabular-nums; text-align: end; }
 .service-offer:hover .offer-terms, .service-offer:focus-visible .offer-terms { text-decoration: underline; text-underline-offset: 3px; }
 .service-offer:focus-visible { outline: 2px solid #b9d8ff; outline-offset: 2px; border-radius: 4px; }
-.stream-options { margin-top: 10px; }
+.stream-options { margin-block: var(--detail-section-gap); }
 .stream-options > summary {
   display: block; width: calc((100% - 8px) / 2); cursor: pointer; list-style: none;
 }
