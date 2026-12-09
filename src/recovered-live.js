@@ -7409,18 +7409,24 @@ function SearchField({ value, onChange, canClear }) {
   ] });
 }
 function yy() {
+  const returnView = P.useRef(history.state?.streamfinderView ?? null);
+  const [loadedListId, setLoadedListId] = P.useState(null);
   const [listSummary, setListSummary] = P.useState(null);
   const [dialog, setDialog] = P.useState(null);
   const [searchPhase, setSearchPhase] = P.useState("idle");
-  const T = new URLSearchParams(location.search), [N, H] = P.useState(T.get("q") || ""), [o, R] = P.useState(T.get("tab") || "search"), [Y, el] = P.useState(T.get("filter") || "all"), [yl, U] = P.useState([]), [A, K] = P.useState(Mo), [C, cl] = P.useState([]), [J, bl] = P.useState(null), [il, Pl] = P.useState(null), [Xl, lt] = P.useState(false), [notice, setNotice] = P.useState(null), [mt, xl] = P.useState(false);
+  const T = new URLSearchParams(location.search), [N, H] = P.useState(T.get("q") || ""), [o, R] = P.useState(T.get("tab") || "search"), [Y, el] = P.useState(T.get("filter") || "all"), [yl, U] = P.useState([]), [A, K] = P.useState(Mo), [C, cl] = P.useState([]), [J, bl] = P.useState(null), [il, Pl] = P.useState(undefined), [Xl, lt] = P.useState(false), [notice, setNotice] = P.useState(null), [mt, xl] = P.useState(false);
   P.useEffect(() => {
-    sy().then(({ user: _ }) => Pl(_)).catch((_) => setNotice({ text: _.message, error: true }));
+    sy().then(({ user }) => Pl(user)).catch(error => {
+      Pl(null);
+      setNotice({ text: error.message, error: true });
+    });
   }, []), P.useEffect(() => {
+    if (il === undefined) return;
     il ? Q() : (setListSummary(null), cl([]), bl(null), K(Mo()));
   }, [il]), P.useEffect(() => {
     il && J && Rl(J);
   }, [il, J]), P.useEffect(() => {
-    il || dy(A);
+    if (il === null) dy(A);
   }, [A, il]);
   P.useEffect(() => { setNotice(null); }, [o, Y, N]);
   const legacyIds = !il && o === "watchlist"
@@ -7448,7 +7454,11 @@ function yy() {
     try {
       const { lists: f, default_list_id: d, title_count, assignment_counts } = await Il("lists", { query: { include: "assignment_counts" } });
       setListSummary({ total: title_count, counts: assignment_counts });
-      cl(f), bl((g) => _ || (f.some((O) => O.id === g) ? g : d || f[0]?.id || null));
+      cl(f);
+      bl(current => {
+        const preferred = _ ?? current ?? returnView.current?.listId;
+        return f.some(list => list.id === preferred) ? preferred : d || f[0]?.id || null;
+      });
     } catch (f) {
       setNotice({ text: f.message, error: true });
     }
@@ -7458,6 +7468,7 @@ function yy() {
     try {
       const { items: f } = await Il("items", { query: { list_id: _ } });
       K(f.map(oy));
+      setLoadedListId(_);
     } catch (f) {
       setNotice({ text: f.message, error: true });
     } finally {
@@ -7565,9 +7576,36 @@ function yy() {
   const emptySearch = o === "search" && N.trim() && searchPhase === "settled" && !M.length;
   const statusText = busy ? "Lädt …" : emptyList ? "Diese Liste ist leer." : emptySearch ? "Keine Treffer gefunden." : "";
   if (o === "watchlist") M.sort((a, b) => Number(Boolean(a.watched)) - Number(Boolean(b.watched)));
-  const G = P.useMemo(() => new Set(A.map(It)), [A]), ul = (_) => {
-    history.pushState({ detail: true }, "", `/title?type=${_.type}&id=${_.id}`), dispatchEvent(new PopStateEvent("popstate"));
-  };
+  const G = P.useMemo(() => new Set(A.map(It)), [A]);
+  const viewReady = o === "watchlist"
+    ? il === null || (J !== null && J === loadedListId)
+    : !N.trim() || searchPhase === "settled";
+  P.useLayoutEffect(() => {
+    const view = returnView.current;
+    if (!view || !viewReady || il === undefined || (il && !listSummary)) return;
+    if (o !== view.tab || N !== view.query || Y !== view.filter) {
+      returnView.current = null;
+      return;
+    }
+    const card = document.getElementById("preview-" + view.titleKey);
+    if (view.focusDetails) card?.querySelector(".preview-details")?.focus({ preventScroll: true });
+    const y = card && Number.isFinite(view.cardTop)
+      ? window.scrollY + card.getBoundingClientRect().top - view.cardTop : view.scrollY;
+    window.scrollTo(0, y);
+    returnView.current = null;
+  }, [viewReady, il, listSummary, o, N, Y]);
+
+  function ul(item) {
+    const card = document.getElementById("preview-" + It(item));
+    const view = { tab: o, query: N, filter: Y, listId: J, scrollY: window.scrollY,
+      titleKey: It(item), cardTop: card?.getBoundingClientRect().top,
+      focusDetails: document.activeElement === card?.querySelector(".preview-details") };
+    history.scrollRestoration = "manual";
+    history.replaceState({ ...history.state, streamfinderView: view }, "");
+    history.pushState({ detail: true }, "", "/title?" + new URLSearchParams({ type: item.type, id: item.id }));
+    dispatchEvent(new PopStateEvent("popstate"));
+    window.scrollTo(0, 0);
+  }
   return S.jsxs(No, { children: [S.jsx(vy, { user: il, onLogin: () => xl(true), onLogout: tt }), dialog && il && S.jsx(ListDialog, { ...dialog, activeId: J, onClose: () => setDialog(null), onSaved: afterListSave, onBrowse: id => { bl(id); R("watchlist"); } }), mt && S.jsx(Sy, { onClose: () => xl(false), onAuthenticated: Pl }), S.jsxs("section", { className: "hero-grid", children: [S.jsxs("div", { className: "intro", children: [S.jsx("p", { className: "eyebrow", children: "Streamen, leihen, kaufen" }), S.jsxs("h1", { children: ["Was willst du ", S.jsx("em", { children: "heute" }), " sehen?"] }), S.jsx("p", { children: il ? `Organisiere Filme und Serien in beliebig vielen benannten Listen. Aktuell geöffnet: ${C.find((_) => _.id === J)?.name || "Watchlist"}.` : "Finde Filme und Serien und speichere deine Watchlist lokal. Mit einem Account kannst du mehrere benannte Listen geräteübergreifend verwalten." })] }), S.jsxs("div", { className: "panel", children: [S.jsxs("div", { className: "tabs", "data-selection": o === "watchlist" ? "watchlist" : "search", children: [S.jsx("button", { className: o === "search" ? "active" : "", "aria-pressed": o === "search", onClick: () => R("search"), children: S.jsx(MVButtonLabel, { icon: "search", children: "Suchen" }) }), S.jsxs("button", { className: o === "watchlist" ? "active" : "", "aria-pressed": o === "watchlist", onClick: () => R("watchlist"), children: [S.jsx(MVButtonLabel, { icon: il ? "lists" : "watchlist", children: il ? "Listen" : "Watchlist" }), totalTitles != null && S.jsx("b", { title: totalTitles + " Titel insgesamt", children: S.jsx("span", { className: "watchlist-count-value", children: totalTitles }) })] })] }), il && o === "watchlist" && S.jsx(ListToolbar, { list: currentList, count: z, onBrowse: () => setDialog({ mode: "browse" }), onCreate: () => setDialog({ mode: "create" }), onRename: xt, onDelete: _t, canDelete: C.length > 1 }, J), o === "search" && S.jsx(SearchField, { value: N, onChange: H, canClear: Boolean(N.trim()) && searchPhase !== "idle" }), S.jsx("div", { className: "filters", "data-filter": Y, children: [["all", "Alle"], ["movie", "Filme"], ["tv", "Serien"]].map(([_, f]) => S.jsx("button", { className: Y === _ ? "active" : "", "aria-pressed": Y === _, onClick: () => el(_), children: f }, _)) }), notice ? S.jsx(StreamfinderNotice, { error: notice.error, eventKey: notice, children: notice.text }) : statusText && S.jsx(StreamfinderNotice, { delay: busy ? 400 : 200, children: statusText }), S.jsxs("div", { className: "cards", children: [M.map((_) => S.jsx(PreviewCard, { item: _, listCount: listSummary?.counts?.[It(_)] || 0, onChooseLists: () => setDialog({ mode: "assign", item: _ }), signedIn: Boolean(il), saved: G.has(It(_)), watchlist: o === "watchlist", onOpen: () => ul(_), onAdd: () => saveLocal(_), onRemove: () => Pt(_), onWatched: () => yt(_) }, It(_)))] })] })] })] });
 }
 function ImdbRating({ rating, detail = false }) {
@@ -7593,7 +7631,7 @@ function PreviewCard({ item, listCount, onChooseLists, signedIn, saved, watchlis
       icon, S.jsx("span", { children: label })
     ] });
   }
-  return S.jsxs("article", { className: "card preview-card" + (item.watched ? " watched" : ""),
+  return S.jsxs("article", { id: "preview-" + It(item), className: "card preview-card" + (item.watched ? " watched" : ""),
     onClick: event => { if (!event.target.closest("a, button, label, select")) onOpen(); },
     children: [
       S.jsxs("figure", { className: "preview-media", children: [
@@ -7628,7 +7666,7 @@ function DetailMetadata({ item }) {
 }
 function ry() {
   const T = new URLSearchParams(location.search), N = T.get("type"), H = T.get("id"), [o, R] = P.useState(null), [Y, el] = P.useState(""), [yl, U] = P.useState(true);
-  const backButton = S.jsx("button", { type: "button", className: "back", "aria-label": "Zurück zur Suche", onClick: () => history.length > 1 ? history.back() : location.assign("/"), children: S.jsx(MVButtonLabel, { icon: "back", children: "Zurück" }) });
+  const backButton = S.jsx("button", { type: "button", className: "back", "aria-label": "Zurück zur Übersicht", onClick: () => history.state?.detail ? history.back() : location.assign("/"), children: S.jsx(MVButtonLabel, { icon: "back", children: "Zurück" }) });
   return P.useEffect(() => {
     Il("title", { query: { type: N, id: H } }).then((A) => R(A.title)).catch((A) => el(A.message)).finally(() => U(false));
   }, [N, H]), S.jsxs(No, { narrow: true, children: [S.jsxs("section", { className: "detail", children: [!o && backButton, yl && S.jsx(StreamfinderNotice, { delay: 400, children: "Titel wird geladen …" }), Y && S.jsx(StreamfinderNotice, { error: true, children: Y }), o && S.jsxs(S.Fragment, { children: [o.backdrop && S.jsx("img", { className: "backdrop", src: o.backdrop, alt: "" }), S.jsxs("div", { className: "detail-grid", children: [S.jsxs("div", { className: "detail-poster", children: [backButton, o.poster && S.jsx("img", { src: o.poster, alt: "" })] }), S.jsxs("div", { className: "detail-copy", children: [S.jsx(DetailIntro, { item: o }, It(o)), S.jsx(Availability, { title: o }), /^tt\d+$/.test(o.id) && S.jsxs("a", { className: "imdb-rate-link", href: "https://www.imdb.com/title/" + o.id + "/", target: "_blank", rel: "noopener noreferrer", children: ["Bei IMDb bewerten", S.jsx("span", { "aria-hidden": true, children: "↗" })] })] })] })] })] })] });
