@@ -64,12 +64,14 @@ export function Availability({ title }) {
   }
 
   return <section className="stream-availability" aria-labelledby="availability-heading">
-    <h2 id="availability-heading">Streaming in Deutschland</h2>
+    <h2 id="availability-heading">Verfügbar bei...</h2>
     {subscriptions.length > 0 ? <ServiceGrid services={subscriptions}/> :
       <p>{title.offers_unavailable ? "Die Anbieterangebote sind gerade nicht abrufbar." :
         otherOffers.length ? "Derzeit ist kein Abo-Angebot gemeldet." : "Für diesen Titel sind derzeit keine deutschen Streamingangebote gemeldet."}</p>}
     {otherOffers.length > 0 && <details className="stream-options" key={title.id}>
-      <summary><span className="options-show">Alle Optionen</span><span className="options-hide">Weniger anzeigen</span></summary>
+      <summary>Weitere Optionen
+        <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
       <ServiceGrid services={otherOffers}/>
     </details>}
     {(hasImdbLink || title.offer_source) && <p className="stream-source">

@@ -179,7 +179,8 @@
 .detail-credits dd { margin: 4px 0 0; font-size: .8125rem; line-height: 1.5; }
 .detail-copy > .detail-credits { display: none; }
 .stream-availability { margin: 0; }
-.stream-availability h2 { margin: 0 0 12px; color: #f1f5ff; font-size: 1.125rem; }
+.stream-availability h2, .stream-options > summary { font-size: 1.125rem; }
+.stream-availability h2 { margin: 0 0 12px; color: #f1f5ff; }
 .stream-availability ul { list-style: none; padding: 0; margin: 0; }
 .stream-services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .stream-services > li {
@@ -211,13 +212,13 @@
 .stream-options { margin-top: 10px; }
 .stream-options > summary {
   display: inline-flex; align-items: center; min-height: 30px;
-  color: #bed4f5; font-size: .8125rem; text-decoration: underline;
+  gap: 6px; color: #bed4f5; text-decoration: underline;
   text-decoration-color: #bed4f57a; text-underline-offset: 3px; cursor: pointer; list-style: none;
 }
 .stream-options > summary::-webkit-details-marker { display: none; }
 .stream-options > summary:hover { color: #f2f7ff; text-decoration-color: currentColor; }
 .stream-options > summary:focus-visible { outline: 2px solid #b9d8ff; outline-offset: 2px; }
-.stream-options:not([open]) .options-hide, .stream-options[open] .options-show { display: none; }
+.stream-options[open] > summary .nav-icon { transform: rotate(180deg); }
 .stream-options > .stream-services { margin-top: 8px; }
 .stream-source {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px;
