@@ -7657,7 +7657,8 @@ function py() {
 const { ListTrigger, ListDialog, ListToolbar } = createListControls(P, Il, StreamfinderNotice, MVButtonLabel);
 fy.createRoot(document.getElementById("root")).render(S.jsx(P.StrictMode, { children: S.jsx(my, {}) }));
 function DetailIntro({ item }) {
-  const [listNames, setListNames] = P.useState([]);
+  const [listNames, setListNames] = P.useState(null);
+  const saved = Boolean(listNames?.length);
   const [revision, refreshMembership] = P.useReducer(value => value + 1, 0);
   const [user, setUser] = P.useState(undefined);
   const [dialogOpen, setDialogOpen] = P.useState(false);
@@ -7689,12 +7690,16 @@ function DetailIntro({ item }) {
       .catch(error => { if (!controller.signal.aborted) setNotice({ text: error.message, error: true }); });
     return () => controller.abort();
   }, [user, item, revision]);
-  function saveLocal() {
+  function updateLocalWatchlist() {
     try {
       const items = Mo();
-      if (!items.some(entry => It(entry) === It(item))) dy([{ ...item, watched: false }, ...items]);
-      setListNames(["Watchlist"]);
-      setNotice({ text: "In der Watchlist gespeichert." });
+      if (saved) {
+        dy(items.filter(entry => It(entry) !== It(item)));
+      } else if (!items.some(entry => It(entry) === It(item))) {
+        dy([{ ...item, watched: false }, ...items]);
+      }
+      setListNames(saved ? [] : ["Watchlist"]);
+      setNotice({ text: saved ? "Aus der Watchlist entfernt." : "In der Watchlist gespeichert." });
     } catch (error) {
       setNotice({ text: error.message, error: true });
     }
@@ -7705,17 +7710,23 @@ function DetailIntro({ item }) {
   }
   return S.jsxs(S.Fragment, { children: [
     S.jsx("h1", { children: item.title }),
+    item.genres?.length > 0 && S.jsx("div", { className: "genres", children: item.genres.map(genre => S.jsx("span", { children: genre }, genre)) }),
     S.jsx(DetailMetadata, { item }),
-    listNames.length > 0 && S.jsxs("p", { className: "detail-saved-lists", children: [
+    saved && S.jsxs("p", { className: "detail-saved-lists", children: [
       "Gespeichert in: ", S.jsx("strong", { children: listNames.join(", ") })
     ] }),
-    S.jsx("div", { className: "genres", children: item.genres?.map(genre => S.jsx("span", { children: genre }, genre)) }),
-    item.overview && S.jsx("p", { className: "detail-overview", children: item.overview }),
     S.jsxs("div", { className: "detail-assignment", children: [
-      user && S.jsx(ListTrigger, { onClick: () => setDialogOpen(true) }),
-      user === null && S.jsx("button", { className: "primary", onClick: saveLocal, children: "In Watchlist speichern" }),
+      user && (listNames !== null || notice?.error) && S.jsx(ListTrigger, {
+        onClick: () => setDialogOpen(true),
+        children: saved ? "Listen verwalten" : listNames === null ? "Liste auswählen" : "In Watchlist speichern"
+      }),
+      user === null && listNames !== null && S.jsx("button", {
+        type: "button", className: "primary", onClick: updateLocalWatchlist,
+        children: saved ? "Aus Watchlist entfernen" : "In Watchlist speichern"
+      }),
       dialogOpen && S.jsx(ListDialog, { mode: "assign", item, onClose: () => setDialogOpen(false), onSaved: afterSave }),
       notice && S.jsx(StreamfinderNotice, { error: notice.error, children: notice.text })
-    ] })
+    ] }),
+    item.overview && S.jsx("p", { className: "detail-overview", children: item.overview })
   ] });
 }
