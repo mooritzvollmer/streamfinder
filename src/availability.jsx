@@ -48,6 +48,7 @@ function ServiceGrid({ services }) {
 }
 
 export function Availability({ title }) {
+  const hasImdbLink = /^tt\d+$/.test(title.id);
   const subscriptions = [], otherOffers = [];
   for (const provider of title.providers ?? []) {
     const options = provider.options ?? (provider.offer || "").split(",").map(value => ({
@@ -71,6 +72,9 @@ export function Availability({ title }) {
       <summary><span className="options-show">Alle Optionen</span><span className="options-hide">Weniger anzeigen</span></summary>
       <ServiceGrid services={otherOffers}/>
     </details>}
-    {title.offer_source && <p className="stream-source">Angebote von <a href={title.offer_source} target="_blank" rel="noopener noreferrer">JustWatch</a></p>}
+    {(hasImdbLink || title.offer_source) && <p className="stream-source">
+      {hasImdbLink && <a href={`https://www.imdb.com/title/${title.id}/`} target="_blank" rel="noopener noreferrer">Bei IMDb bewerten</a>}
+      {title.offer_source && <span>Angebote von <a href={title.offer_source} target="_blank" rel="noopener noreferrer">JustWatch</a></span>}
+    </p>}
   </section>;
 }

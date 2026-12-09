@@ -7825,8 +7825,7 @@ function DetailContent({ item, backButton }) {
         ] }),
         item.overview && S.jsx("p", { className: "detail-overview", children: item.overview }),
         S.jsx(DetailCredits, { credits: item.credits }),
-        S.jsx(Availability, { title: item }),
-        /^tt\d+$/.test(item.id) && S.jsxs("a", { className: "imdb-rate-link", href: "https://www.imdb.com/title/" + item.id + "/", target: "_blank", rel: "noopener noreferrer", children: ["Bei IMDb bewerten", S.jsx("span", { "aria-hidden": true, children: "↗" })] })
+        S.jsx(Availability, { title: item })
       ] })
     ] }),
     dialogOpen && S.jsx(ListDialog, { mode: "assign", item, onClose: () => setDialogOpen(false), onSaved: afterSave }),
