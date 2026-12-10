@@ -149,7 +149,7 @@
   position: absolute;
   inset: 0 0 auto;
   height: min(100%, clamp(72px, 12vw, 96px));
-  background: linear-gradient(to bottom, rgb(3 7 20 / 30%), rgb(3 7 20 / 12%) 50%, transparent);
+  background: linear-gradient(to bottom, rgb(3 7 20 / 44%), rgb(3 7 20 / 19%) 50%, transparent);
   pointer-events: none;
 }
 .detail-image picture:not(.has-backdrop) { display: none; }
