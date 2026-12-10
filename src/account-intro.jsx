@@ -16,9 +16,9 @@ export function AccountIntro({ user, lists, currentId, summary, items, pick, pic
     <h1 className="account-greeting"><span aria-hidden="true"><Hand/></span><span>Hallo, <strong>{user.username}</strong>!</span></h1>
     <p className="account-invitation">Was läuft heute bei dir?</p>
     {summary && (mediaCounts || listCount) && <p className="account-stats">
-      <strong>{mediaCounts}</strong>{mediaCounts && listCount && " in "}<strong>{listCount}</strong>
+      Du hast aktuell {mediaCounts && <strong>{mediaCounts}</strong>}{mediaCounts && listCount && " in "}{listCount && <strong>{listCount}</strong>}.
     </p>}
-    <p id="lostopf-hint" className="lostopf-hint">Der Lostopf zieht einen Film oder eine Serie aus der Liste deiner Wahl.</p>
+    <p id="lostopf-hint" className="lostopf-hint">Du kannst dich nicht entscheiden? Lass den Lostopf einen Titel aus deiner Liste ziehen.</p>
     <button type="button" className="lostopf-trigger random-draw" aria-haspopup="dialog" aria-describedby="lostopf-hint"
       onClick={() => pickerRef.current.showModal()}><Label icon="ticket">Lostopf öffnen</Label></button>
     <dialog ref={pickerRef} className="list-dialog random-picker" aria-labelledby="random-heading" aria-describedby="random-help">
