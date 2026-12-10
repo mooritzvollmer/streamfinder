@@ -7356,7 +7356,7 @@ function vy({ user: T, onLogin: N, onLogout: H }) {
 const searchIconPath = "M21 21l-4.5-4.5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0";
 function MVButtonLabel({ icon, children }) {
   const paths = {
-    dice: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM7 7h.01M17 7h.01M12 12h.01M7 17h.01M17 17h.01",
+    ticket: "M3 5.5h18v4a2.5 2.5 0 0 0 0 5v4H3v-4a2.5 2.5 0 0 0 0-5v-4ZM15 8v1m0 2.5v1m0 2.5v1",
     share: "M8 11l8-5M8 13l8 5M8 12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm12-7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm0 14a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z",
     search: searchIconPath,
     clapperboard: "M3 11h18v9H3zM3 11 2 6l17-4 1 5zM7 5l3 4m3-5 3 4",

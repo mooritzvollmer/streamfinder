@@ -531,7 +531,8 @@
 .account-invitation { margin: 16px 0 0; color: #edf0f9; font-size: 1.125rem; line-height: 1.45; }
 .account-stats { margin: 4px 0 0; color: #aebdd2; font-size: .9375rem; line-height: 1.6; }
 .account-stats strong { color: #e8c1d9; font-weight: 550; font-variant-numeric: tabular-nums; }
-.lostopf-trigger { margin-top: 14px; }
+.lostopf-hint { max-width: 46ch; margin: 18px 0 0; color: #a4b2c7; font-size: .8125rem; line-height: 1.5; }
+.lostopf-trigger { margin-top: 7px; }
 .random-picker { max-width: min(420px, calc(100% - 24px)); }
 .random-picker #random-help { margin: 8px 0 16px; color: #bdcbe2; font-size: .875rem; line-height: 1.55; }
 .random-controls { display: flex; align-items: stretch; flex-wrap: wrap; gap: 8px; }

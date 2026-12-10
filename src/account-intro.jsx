@@ -14,24 +14,25 @@ export function AccountIntro({ user, lists, currentId, summary, items, pick, pic
   }
   return <div className="account-intro">
     <h1 className="account-greeting"><span aria-hidden="true"><Hand/></span><span>Hallo, <strong>{user.username}</strong>!</span></h1>
-    <p className="account-invitation">Lust auf einen gemütlichen Filmabend?</p>
+    <p className="account-invitation">Was läuft heute bei dir?</p>
     {summary && (mediaCounts || listCount) && <p className="account-stats">
       <strong>{mediaCounts}</strong>{mediaCounts && listCount && " in "}<strong>{listCount}</strong>
     </p>}
-    <button type="button" className="lostopf-trigger random-draw" aria-haspopup="dialog"
-      onClick={() => pickerRef.current.showModal()}><Label icon="dice">Lostopf öffnen</Label></button>
+    <p id="lostopf-hint" className="lostopf-hint">Der Lostopf zieht einen Film oder eine Serie aus der Liste deiner Wahl.</p>
+    <button type="button" className="lostopf-trigger random-draw" aria-haspopup="dialog" aria-describedby="lostopf-hint"
+      onClick={() => pickerRef.current.showModal()}><Label icon="ticket">Lostopf öffnen</Label></button>
     <dialog ref={pickerRef} className="list-dialog random-picker" aria-labelledby="random-heading" aria-describedby="random-help">
       <div className="list-dialog-heading">
         <h2 id="random-heading">Dein Lostopf</h2>
         <button type="button" className="dialog-close" aria-label="Lostopf schließen" onClick={() => pickerRef.current.close()}>×</button>
       </div>
-      <p id="random-help">Wähle eine Liste. Der Lostopf zieht daraus einen zufälligen Film oder eine Serie für deinen Abend.</p>
+      <p id="random-help">Wähle die Liste, aus der du ziehen möchtest.</p>
       <div className="random-controls">
         <select aria-label="Liste für den Zufallsvorschlag" value={currentId ?? ""} onChange={event => onListChange(Number(event.target.value))} disabled={!lists.length}>
           {lists.map(list => <option key={list.id} value={list.id}>{list.name === "watchlist" ? "Allgemeine Watchlist" : list.name}</option>)}
         </select>
         <button type="button" className="random-draw" disabled={!items?.length || (items.length === 1 && !!pick)} onClick={onDraw}>
-          <Label icon="dice">{pick && items.length > 1 ? "Neu auslosen" : "Titel auslosen"}</Label>
+          <Label icon="ticket">{pick && items.length > 1 ? "Neu auslosen" : "Titel auslosen"}</Label>
         </button>
       </div>
       <div aria-live="polite">
