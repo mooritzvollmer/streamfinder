@@ -353,13 +353,20 @@
   .detail-heading { gap: 16px; }
   .detail-heading .detail-share-row { align-items: flex-start; }
   .detail-image-actions {
-    inset: 8px 8px auto; display: grid; grid-template-columns: repeat(2, minmax(0, 7.25rem));
+    inset: 8px 8px auto; display: grid; grid-template-columns: repeat(2, minmax(0, 12.25rem));
     justify-content: space-between; align-items: stretch;
   }
   .detail-image-actions > :is(.back, .detail-list-action) {
     width: 100%; min-height: 36px; align-self: stretch; align-items: center; justify-content: center;
   }
-  @container (max-width: 17em) {
+  @container (max-width: 26em) {
+    .detail-image-actions { display: flex; }
+    .detail-image-actions > :is(.back, .detail-list-action) { width: auto; }
+  }
+  @container (max-width: 20.5em) {
+    .detail-image-actions .back .button-label > span { display: none; }
+  }
+  @container (max-width: 13.5em) {
     .detail-image-actions .button-label > span { display: none; }
   }
   .detail-overview .overview-icon {

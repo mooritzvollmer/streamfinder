@@ -7819,11 +7819,12 @@ function DetailContent({ item, backButton }) {
     refreshMembership();
     setNotice({ text: "Listenauswahl gespeichert." });
   }
-  const shortLabel = saved ? (user ? "Listen" : "Entfernen") : "Merken";
-  const savedLabel = user ? "Listen verwalten" : "Entfernen aus der Watchlist";
-  const actionLabel = saved
-    ? savedLabel + ", gespeichert in " + listNames.length + (listNames.length === 1 ? " Liste" : " Listen")
-    : user ? "Merken – Liste auswählen" : "Merken – in der Watchlist speichern";
+  const actionLabel = user
+    ? saved ? "Listen verwalten" : listNames === null ? "Liste auswählen" : "In Watchlist speichern"
+    : saved ? "Aus Watchlist entfernen" : "In Watchlist speichern";
+  const actionDescription = saved
+    ? actionLabel + ", gespeichert in " + listNames.length + (listNames.length === 1 ? " Liste" : " Listen")
+    : actionLabel;
   const canEdit = user !== undefined && (listNames !== null || Boolean(user && notice?.error));
   return S.jsxs(S.Fragment, { children: [
     S.jsxs("div", { className: "detail-image", children: [
@@ -7838,10 +7839,10 @@ function DetailContent({ item, backButton }) {
         backButton,
         canEdit && S.jsxs("button", {
           type: "button", className: "detail-list-action", "aria-haspopup": user ? "dialog" : undefined,
-          "aria-label": actionLabel, title: actionLabel,
+          "aria-label": actionDescription, title: actionDescription,
           onClick: user ? () => setDialogOpen(true) : updateLocalWatchlist,
           children: [
-            S.jsx(MVButtonLabel, { icon: saved && user ? "lists" : "watchlist", children: shortLabel }),
+            S.jsx(MVButtonLabel, { icon: saved && user ? "lists" : "watchlist", children: actionLabel }),
             saved && S.jsx("span", { className: "detail-list-count", "aria-hidden": true, children: listNames.length })
           ]
         })
