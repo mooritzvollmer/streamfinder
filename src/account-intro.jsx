@@ -1,7 +1,12 @@
-export function AccountIntro({ user, lists, currentId, summary, items, pick, onListChange, onDraw, onOpen, Hand, Label }) {
+export function AccountIntro({ user, lists, currentId, summary, items, pick, pickerRef, onListChange, onDraw, onOpen, Hand, Label }) {
   const keys = summary ? Object.keys(summary.counts) : [];
   const movies = keys.filter(key => key.startsWith("movie-")).length;
   const series = keys.filter(key => key.startsWith("tv-")).length;
+  const mediaCounts = [
+    movies > 0 && (movies + (movies === 1 ? " Film" : " Filme")),
+    series > 0 && (series + (series === 1 ? " Serie" : " Serien"))
+  ].filter(Boolean).join(" und ");
+  const listCount = lists.length ? lists.length + (lists.length === 1 ? " Liste" : " Listen") : "";
   function open(event) {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
@@ -9,9 +14,18 @@ export function AccountIntro({ user, lists, currentId, summary, items, pick, onL
   }
   return <div className="account-intro">
     <h1 className="account-greeting"><span aria-hidden="true"><Hand/></span><span>Hallo, <strong>{user.username}</strong>!</span></h1>
-    {summary && <p className="account-stats"><span className="collection-label">Deine Sammlung</span> <strong>{movies} {movies === 1 ? "Film" : "Filme"}</strong> und <strong>{series} {series === 1 ? "Serie" : "Serien"}</strong> in <strong>{lists.length} {lists.length === 1 ? "Liste" : "Listen"}</strong></p>}
-    <section className="random-picker" aria-labelledby="random-heading">
-      <h2 id="random-heading">Zufallstipp aus deiner Liste</h2>
+    <p className="account-invitation">Lust auf einen gemütlichen Filmabend?</p>
+    {summary && (mediaCounts || listCount) && <p className="account-stats">
+      <strong>{mediaCounts}</strong>{mediaCounts && listCount && " in "}<strong>{listCount}</strong>
+    </p>}
+    <button type="button" className="lostopf-trigger random-draw" aria-haspopup="dialog"
+      onClick={() => pickerRef.current.showModal()}><Label icon="dice">Lostopf öffnen</Label></button>
+    <dialog ref={pickerRef} className="list-dialog random-picker" aria-labelledby="random-heading" aria-describedby="random-help">
+      <div className="list-dialog-heading">
+        <h2 id="random-heading">Dein Lostopf</h2>
+        <button type="button" className="dialog-close" aria-label="Lostopf schließen" onClick={() => pickerRef.current.close()}>×</button>
+      </div>
+      <p id="random-help">Wähle eine Liste. Der Lostopf zieht daraus einen zufälligen Film oder eine Serie für deinen Abend.</p>
       <div className="random-controls">
         <select aria-label="Liste für den Zufallsvorschlag" value={currentId ?? ""} onChange={event => onListChange(Number(event.target.value))} disabled={!lists.length}>
           {lists.map(list => <option key={list.id} value={list.id}>{list.name === "watchlist" ? "Allgemeine Watchlist" : list.name}</option>)}
@@ -28,6 +42,6 @@ export function AccountIntro({ user, lists, currentId, summary, items, pick, onL
           <span className="random-arrow" aria-hidden="true">→</span>
         </a>}
       </div>
-    </section>
+    </dialog>
   </div>;
 }
