@@ -9,9 +9,9 @@ export function AccountIntro({ user, lists, currentId, summary, items, pick, onL
   }
   return <div className="account-intro">
     <h1 className="account-greeting"><span aria-hidden="true"><Hand/></span><span>Hallo, <strong>{user.username}</strong>!</span></h1>
-    {summary && <p className="account-stats">Du hast <strong>{movies} {movies === 1 ? "Film" : "Filme"}</strong> und <strong>{series} {series === 1 ? "Serie" : "Serien"}</strong> in <strong>{lists.length} {lists.length === 1 ? "Liste" : "Listen"}</strong>.</p>}
+    {summary && <p className="account-stats"><span className="collection-label">Deine Sammlung</span> <strong>{movies} {movies === 1 ? "Film" : "Filme"}</strong> und <strong>{series} {series === 1 ? "Serie" : "Serien"}</strong> in <strong>{lists.length} {lists.length === 1 ? "Liste" : "Listen"}</strong></p>}
     <section className="random-picker" aria-labelledby="random-heading">
-      <h2 id="random-heading">Was schauen wir heute?</h2>
+      <h2 id="random-heading">Zufallstipp aus deiner Liste</h2>
       <div className="random-controls">
         <select aria-label="Liste für den Zufallsvorschlag" value={currentId ?? ""} onChange={event => onListChange(Number(event.target.value))} disabled={!lists.length}>
           {lists.map(list => <option key={list.id} value={list.id}>{list.name === "watchlist" ? "Allgemeine Watchlist" : list.name}</option>)}

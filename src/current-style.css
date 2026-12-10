@@ -527,8 +527,9 @@
 .account-greeting > span:first-child { display: flex; }
 .account-greeting > span:last-child, .random-result strong { overflow-wrap: anywhere; min-width: 0; }
 .account-greeting .hand-icon { color: #efb4d2; width: 22px; height: 22px; }
-.account-greeting strong { font-weight: 600; color: #fff1f8; }
+.account-greeting strong { font-weight: 600; color: #f3a5cc; }
 .account-stats { margin: 14px 0 0; color: #aebdd2; font-size: .9375rem; line-height: 1.6; }
+.collection-label { display: block; margin-bottom: 2px; color: #afbdd0; font-size: .8125rem; }
 .account-stats strong { color: #e8c1d9; font-weight: 550; font-variant-numeric: tabular-nums; }
 .random-picker { margin-top: 24px; padding: 16px; max-width: 420px; border: 1px solid #aec5e32e; border-radius: 16px; background: #101a2ace; }
 .random-picker h2 { margin: 0 0 12px; font-size: 1.125rem; }
