@@ -60,7 +60,7 @@ export function createAuthDialog(React, api, Notice) {
         <button type="button" aria-pressed={!signup} className={!signup ? "active" : ""} onClick={() => switchMode("login")}>Login</button>
         <button type="button" aria-pressed={signup} className={signup ? "active" : ""} onClick={() => switchMode("signup")}>Neu</button>
       </div>
-      {!signup && <p className="auth-benefits">Ohne Konto bleibt deine Watchlist in diesem Browser. Mit Konto kannst du mehrere Listen anlegen, auf deinen Geräten öffnen und per Link teilen.</p>}
+      {!signup && <p className="auth-benefits">Ohne Konto bleibt deine Watchlist in diesem Browser. <strong>Mit Konto</strong> kannst du mehrere Listen anlegen, auf deinen Geräten öffnen und per Link teilen.</p>}
       <form onSubmit={submit}>
         <label>{signup ? "Benutzername" : "Benutzername oder E-Mail"}
           <input ref={identity} name={signup ? "username" : "login"} autoComplete="username" required/>

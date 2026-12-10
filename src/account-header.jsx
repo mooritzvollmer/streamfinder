@@ -1,4 +1,4 @@
-export function createAccountHeader(React, LogoutIcon) {
+export function createAccountHeader(React, LogoutIcon, Label) {
   return function AccountHeader({ user, onLogin, onLogout }) {
     const info = React.useRef(null);
     const trigger = React.useRef(null);
@@ -24,15 +24,15 @@ export function createAccountHeader(React, LogoutIcon) {
       <dialog ref={info} id="streamfinder-info" className="list-dialog info-dialog" aria-labelledby="info-heading"
         onClose={() => trigger.current?.focus({ preventScroll: true })}>
         <div className="list-dialog-heading">
-          <h2 id="info-heading">So nutzt du Streamfinder</h2>
+          <h2 id="info-heading"><Label icon="clapperboard">So nutzt du Streamfinder</Label></h2>
           <button type="button" className="dialog-close" aria-label="Info schließen" onClick={() => info.current.close()}>×</button>
         </div>
         <p>Suche einen Film oder eine Serie. Auf der Detailseite siehst du, wo du den Titel im Abo streamen, leihen oder kaufen kannst. Dort kannst du auch den Link zum Titel teilen.</p>
         {user
-          ? <section><h3>Deine Listen</h3><p>Unter „Gespeichert“ verwaltest du deine Titel und markierst sie als gesehen. Eigene Listen kannst du per Link teilen. Wenn du dich nicht entscheiden kannst, zieht der Lostopf einen Titel aus deiner Liste.</p></section>
+          ? <section className="info-account"><h3><Label icon="lists">Deine Listen</Label></h3><p>Unter „Gespeichert“ verwaltest du deine Titel und markierst sie als gesehen. Eigene Listen kannst du per Link teilen. Wenn du dich nicht entscheiden kannst, zieht der Lostopf einen Titel aus deiner Liste.</p></section>
           : <>
-              <section><h3>Ohne Konto</h3><p>Speichere Titel auf einer Watchlist in diesem Browser und markiere sie als gesehen.</p></section>
-              <section><h3>Mit Konto</h3><p>Erstelle mehrere Listen, öffne sie auf deinen Geräten und teile eigene Listen per Link. Der Lostopf hilft dir bei der Filmauswahl.</p></section>
+              <section><h3><Label icon="watchlist">Ohne Konto</Label></h3><p>Speichere Titel auf einer Watchlist in diesem Browser und markiere sie als gesehen.</p></section>
+              <section className="info-account"><h3><Label icon="lists">Mit Konto</Label></h3><p>Erstelle mehrere Listen, öffne sie auf deinen Geräten und teile eigene Listen per Link. Der Lostopf hilft dir bei der Filmauswahl.</p></section>
             </>}
       </dialog>
     </nav>;

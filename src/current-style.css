@@ -562,12 +562,27 @@
 .auth-dialog input { cursor: text !important; }
 
 .account-actions { display: flex; align-items: center; gap: 8px; }
-.info-trigger { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid #90c5ff38; border-radius: 12px; background: #19263c99; color: #c2cde0; cursor: pointer; }
-.info-trigger svg { width: 19px; height: 19px; }
-.info-trigger:hover { color: #f3d9eb; border-color: #efb4d27a; }
-.info-trigger:focus-visible { outline: 2px solid #b9d8ff; outline-offset: 3px; }
-.info-dialog section { margin-top: 16px; }
-.info-dialog h3 { margin: 0; color: #eabbd6; font-size: .9375rem; }
+.info-trigger { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #9aa8bd; cursor: pointer; }
+.info-trigger svg { width: 17px; height: 17px; }
+.info-trigger:hover { color: #d6e0ef; background: #ffffff09; }
+.info-trigger:focus-visible { outline: 2px solid #b9d8ff; outline-offset: 2px; }
+
+.info-dialog { background: linear-gradient(145deg, #1c2036, #10182b 55%); }
+.info-dialog .list-dialog-heading { padding-bottom: 12px; border-bottom: 1px solid #b5c5e621; }
+.info-dialog .list-dialog-heading h2 { font-size: 1.125rem; }
+.info-dialog .button-label { display: inline-flex; align-items: center; gap: 8px; }
+.info-dialog .nav-icon { flex: none; width: 16px; height: 16px; }
+.info-dialog h2 .nav-icon { color: #edb9d5; width: 20px; height: 20px; }
+.info-dialog section { margin-top: 12px; padding: 12px 14px; border: 1px solid #b5c5e62b; border-radius: 12px; background: #ffffff04; }
+.info-dialog .info-account { border-color: #e7a7ca38; background: #eb9dc30a; }
+.info-dialog h3 { margin: 0; font-size: .9375rem; color: #c9d7ea; }
+.info-dialog .info-account h3 { color: #ebbbd5; }
 .info-dialog p, .auth-benefits { color: #c1ccdc; font-size: .875rem; line-height: 1.55; }
-.info-dialog p { margin: 6px 0 0; }
-.auth-benefits { margin: 10px 0 16px; }
+.info-dialog > p { margin: 14px 0; }
+.info-dialog section p { margin: 6px 0 0; }
+.auth-benefits { margin: 10px 0 16px; padding: 10px 12px; border-radius: 10px; background: #afbdd90c; }
+.auth-benefits strong { color: #e6bed7; font-weight: 600; }
+
+html { scrollbar-gutter: stable; }
+html:has(dialog[open]) { overflow: hidden; overscroll-behavior: none; }
+dialog[open] { overscroll-behavior: contain; }

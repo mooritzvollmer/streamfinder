@@ -7353,7 +7353,7 @@ function my() {
   if (listToken !== null) return S.jsx(SharedList, { token: listToken }, listToken);
   return location.pathname.replace(/\/+$/, "") === "/title" && N.get("id") ? S.jsx(ry, {}) : S.jsx(yy, {});
 }
-const AccountHeader = createAccountHeader(P, py);
+const AccountHeader = createAccountHeader(P, py, MVButtonLabel);
 const searchIconPath = "M21 21l-4.5-4.5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0";
 function MVButtonLabel({ icon, children }) {
   const paths = {
