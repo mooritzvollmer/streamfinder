@@ -1,5 +1,6 @@
 // Current PHP/session-based live application recovered on 2026-11-09.
 import "./current-style.css";
+import { version as appVersion } from "../package.json";
 import { AccountIntro } from "./account-intro.jsx";
 import { createSharing, sharedListToken } from "./sharing.jsx";
 import { Availability, DetailFooter } from "./availability.jsx";
@@ -7716,7 +7717,8 @@ function No({ children: T, narrow: N }) {
   }, []), S.jsxs("main", { className: N ? "page narrow" : "page", children: [S.jsx(by, {}), T, S.jsxs("footer", { className: "site-footer", children: [
     S.jsxs("div", { className: "footer-brand", children: [
       S.jsx("img", { src: "/logo/mv_logo.svg", alt: "" }),
-      S.jsxs("b", { children: ["Stream", S.jsx("strong", { children: "Finder" })] })
+      S.jsxs("b", { children: ["Stream", S.jsx("strong", { children: "Finder" })] }),
+      S.jsxs("span", { className: "footer-version", children: ["Version ", appVersion] })
     ] }),
     S.jsx("p", { className: "footer-thanks", children: "Danke, dass du mein Tool nutzt." }),
     H !== null && S.jsxs("p", { className: "user-count", children: [S.jsx("span", { className: "footer-count", children: H.toLocaleString("de-DE") }), " ", S.jsx("span", { children: "registrierte Nutzer:innen" })] }),
