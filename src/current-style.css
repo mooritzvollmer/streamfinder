@@ -143,6 +143,15 @@
 .detail .back:focus-visible { outline: 2px solid #b9d8ff; outline-offset: 2px; }
 .detail-image { position: relative; min-height: 60px; container-type: inline-size; }
 .detail-image picture, .detail-image .backdrop { display: block; }
+.detail-image picture { position: relative; }
+.detail-image picture::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(100%, clamp(72px, 12vw, 96px));
+  background: linear-gradient(to bottom, rgb(3 7 20 / 30%), rgb(3 7 20 / 12%) 50%, transparent);
+  pointer-events: none;
+}
 .detail-image picture:not(.has-backdrop) { display: none; }
 .detail-image-actions {
   position: absolute; inset: 12px 12px auto; display: flex;
