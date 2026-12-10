@@ -1,28 +1,37 @@
 export function createAccountHeader(React, LogoutIcon, Label) {
+  const layout = window.matchMedia("(max-width: 560px)");
+  const isCompact = () => layout.matches;
+  function subscribeToLayout(callback) {
+    layout.addEventListener("change", callback);
+    return () => layout.removeEventListener("change", callback);
+  }
+
   return function AccountHeader({ user, onLogin, onLogout, onSettings }) {
     const info = React.useRef(null);
     const trigger = React.useRef(null);
+
+    const compact = React.useSyncExternalStore(subscribeToLayout, isCompact);
+    const infoButton = <button key="info" ref={trigger} type="button" className="info-trigger" aria-label="Über Streamfinder"
+      title="Über Streamfinder" aria-haspopup="dialog" aria-controls="streamfinder-info"
+      onClick={() => info.current.showModal()}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.9" r="1" fill="currentColor" stroke="none"/>
+      </svg>
+    </button>;
+    const logoutButton = <button key="logout" type="button" className="account-control logout-button" aria-label="Logout" onClick={onLogout}><LogoutIcon/><span>Logout</span></button>;
 
     return <nav className="topbar">
       <a className="brand" href="/" aria-label="Streamfinder Startseite">
         <img src="/logo/mv_logo.svg" alt=""/><span>Stream<strong>Finder</strong></span>
       </a>
       <div className="account-actions">
-        {user && <button type="button" className="settings-trigger" aria-label="Konto verwalten" aria-haspopup="dialog" title="Konto verwalten" onClick={onSettings}>
+        {user && <button type="button" className="account-control settings-trigger" aria-label="Konto verwalten" aria-haspopup="dialog" title="Konto verwalten" onClick={onSettings}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span>Konto</span>
         </button>}
-        <button ref={trigger} type="button" className="info-trigger" aria-label="Über Streamfinder"
-          title="Über Streamfinder" aria-haspopup="dialog" aria-controls="streamfinder-info"
-          onClick={() => info.current.showModal()}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.9" r="1" fill="currentColor" stroke="none"/>
-          </svg>
-        </button>
-        {user
-          ? <button type="button" className="quiet logout-button" aria-label="Logout" onClick={onLogout}><LogoutIcon/><span>Logout</span></button>
-          : <button type="button" className="primary small login-button" onClick={onLogin}>
+        {user ? (compact ? [logoutButton, infoButton] : [infoButton, logoutButton]) : <>{infoButton}
+          <button type="button" className="primary small login-button" onClick={onLogin}>
               <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span>Login</span>
-            </button>}
+            </button></>}
       </div>
       <dialog ref={info} id="streamfinder-info" className="list-dialog info-dialog" aria-labelledby="info-heading"
         onClose={() => trigger.current?.focus({ preventScroll: true })}>

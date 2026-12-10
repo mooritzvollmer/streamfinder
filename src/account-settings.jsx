@@ -7,7 +7,6 @@ const pages = {
 export function createAccountSettings(React, api) {
   return function AccountSettings({ user, onClose, onEmail, onDelete, notify }) {
     const dialog = React.useRef(null);
-    const heading = React.useRef(null);
     const [page, setPage] = React.useState("");
     const [busy, setBusy] = React.useState(false);
     const [error, setError] = React.useState("");
@@ -15,9 +14,9 @@ export function createAccountSettings(React, api) {
     React.useLayoutEffect(() => {
       const element = dialog.current;
       element.showModal();
+      element.focus({ preventScroll: true });
       return () => element.close();
     }, []);
-    React.useLayoutEffect(() => { heading.current.focus(); }, [page]);
 
     function navigate(next) {
       setError("");
@@ -56,7 +55,7 @@ export function createAccountSettings(React, api) {
     return <dialog ref={dialog} className="list-dialog settings-dialog" aria-labelledby="settings-heading"
       onCancel={event => { event.preventDefault(); if (!busy) onClose(); }}>
       <div className="list-dialog-heading">
-        <h2 id="settings-heading" tabIndex="-1" ref={heading}>{pages[page] || "Dein Konto"}</h2>
+        <h2 id="settings-heading">{pages[page] || "Dein Konto"}</h2>
         <button type="button" className="dialog-close" disabled={busy} aria-label="Kontoverwaltung schließen" onClick={onClose}>×</button>
       </div>
       {page ? <form key={page} onSubmit={save}>

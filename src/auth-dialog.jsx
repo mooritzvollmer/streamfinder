@@ -3,7 +3,6 @@ export function createAuthDialog(React, api, Notice) {
 
   return function AuthDialog({ onClose, onAuthenticated }) {
     const dialog = useRef(null);
-    const identity = useRef(null);
     const [mode, setMode] = useState("login");
     const [error, setError] = useState(null);
     const [pending, setPending] = useState(false);
@@ -12,7 +11,7 @@ export function createAuthDialog(React, api, Notice) {
     useLayoutEffect(() => {
       const element = dialog.current;
       element.showModal();
-      identity.current.focus();
+      element.focus({ preventScroll: true });
       return () => element.close();
     }, []);
 
@@ -63,7 +62,7 @@ export function createAuthDialog(React, api, Notice) {
       {!signup && <p className="auth-benefits">Ohne Konto bleibt deine Watchlist in diesem Browser. <strong>Mit Konto</strong> kannst du mehrere Listen anlegen, auf deinen Geräten öffnen und per Link teilen.</p>}
       <form onSubmit={submit}>
         <label>{signup ? "Benutzername" : "Benutzername oder E-Mail"}
-          <input ref={identity} name={signup ? "username" : "login"} autoComplete="username" required/>
+          <input name={signup ? "username" : "login"} autoComplete="username" required/>
         </label>
         {signup && <label>E-Mail<input type="email" name="email" autoComplete="email" required/></label>}
         <label>Passwort<input type="password" name="password" autoComplete={signup ? "new-password" : "current-password"} minLength={8} required/></label>

@@ -585,9 +585,12 @@
 .auth-dialog input { cursor: text !important; }
 
 
-.settings-trigger { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 10px; border: 1px solid #b5c5e633; border-radius: 10px; background: #19263c99; color: #d7e3f2; font-size: .8125rem; cursor: pointer; }
-.settings-trigger svg { width: 17px; height: 17px; }
-.settings-trigger:focus-visible { outline: 2px solid #b9d8ff; outline-offset: 2px; }
+.account-control { width: auto; height: 40px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 10px; border: 1px solid #b5c5e633; border-radius: 10px; background: #19263c99; color: #d7e3f2; font-size: .8125rem; cursor: pointer; }
+.account-control span { display: inline; }
+.account-control:hover { background: #243248; color: #eef4ff; }
+.account-control svg { width: 17px; height: 17px; }
+.account-control:focus-visible { outline: 2px solid #b9d8ff; outline-offset: 2px; }
+.settings-dialog:focus, .auth-dialog:focus { outline: none; }
 .settings-dialog form, .settings-menu { display: grid; gap: 12px; margin-top: 16px; }
 .settings-dialog label { display: grid; gap: 5px; font-size: .875rem; }
 .settings-dialog label small { color: #b7c5d8; }
@@ -599,8 +602,8 @@
 .settings-dialog .settings-danger { color: #ffccd3; border-color: #e58b9b66; background: #492733; }
 .settings-dialog .settings-error { color: #ffb6c4; }
 @media (max-width: 560px) {
-  .settings-trigger { width: 40px; padding: 0; justify-content: center; }
-  .settings-trigger span { display: none; }
+  .account-control { width: 40px; padding: 0; justify-content: center; }
+  .account-control span { display: none; }
 }
 
 .account-actions { display: flex; align-items: center; gap: 8px; }
