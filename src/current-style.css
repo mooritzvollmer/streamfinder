@@ -343,6 +343,7 @@
 .preview-action:disabled { opacity: .7; }
 @media (max-width: 560px) {
   .page.narrow, .detail-grid { padding: 8px; }
+  .account-intro + .panel .tabs > button { padding: 15px 4px 9px; }
   .detail-image { margin: 8px 8px 0; border-radius: 24px; overflow: hidden; min-height: 52px; }
   .detail-image picture { display: none; }
   .detail-image picture.has-poster { display: block; }
