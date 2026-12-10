@@ -502,7 +502,7 @@
 
 .site-footer { gap: 0; line-height: 1.5; }
 .site-footer .footer-brand { flex-wrap: wrap; color: #a4afc2; }
-.footer-version { color: #9daac0; font-size: .6875rem; letter-spacing: normal; text-transform: none; font-variant-numeric: tabular-nums; }
+.footer-version { margin-inline-start: auto; color: #79869a; font-size: .6875rem; letter-spacing: normal; text-transform: none; font-variant-numeric: tabular-nums; }
 .footer-brand img { opacity: .7; }
 .footer-brand strong {
   background: linear-gradient(90deg, #c99bb7, #91adc8);
