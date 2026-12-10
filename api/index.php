@@ -35,12 +35,25 @@ function body(): array {
     return is_array($decoded) ? $decoded : [];
 }
 
-function current_user_id(): int {
-    return isset($_SESSION['streamfinder_user_id']) ? (int) $_SESSION['streamfinder_user_id'] : 0;
+function session_user(): ?array {
+    if (empty($_SESSION['streamfinder_user_id'])) return null;
+    $row = statement('SELECT id,username,email,session_version FROM wp_streamfinder_users WHERE id=?', [$_SESSION['streamfinder_user_id']])->fetch();
+    if (!$row || (int)$row['session_version'] !== (int)($_SESSION['streamfinder_version'] ?? 0)) {
+        unset($_SESSION['streamfinder_user_id'], $_SESSION['streamfinder_version']);
+        return null;
+    }
+    unset($row['session_version']);
+    return $row;
+}
+
+function reset_session(): void {
+    $_SESSION = [];
+    session_regenerate_id(true);
+    $_SESSION['streamfinder_csrf'] = bin2hex(random_bytes(24));
 }
 
 function require_user(): int {
-    $id = current_user_id();
+    $id = (int)(session_user()['id'] ?? 0);
     if (!$id) respond(['error' => 'Bitte zuerst einloggen.'], 401);
     return $id;
 }
@@ -215,10 +228,7 @@ function save_list_item(int $user_id, int $list_id, array $input): void {
 }
 
 if ($action === 'session') {
-    $user = null;
-    if (current_user_id()) {
-        $user = statement("SELECT id,username,email FROM wp_streamfinder_users WHERE id=?", [current_user_id()])->fetch();
-    }
+    $user = session_user();
     respond(['user' => $user, 'csrf' => $_SESSION['streamfinder_csrf']]);
 }
 
@@ -237,24 +247,29 @@ if ($action === 'signup' && $method === 'POST') {
     streamfinder_db()->commit();
     session_regenerate_id(true);
     $_SESSION['streamfinder_user_id'] = $userId;
-    respond(['user' => ['id' => current_user_id(), 'username' => $username, 'email' => $email]], 201);
+    $_SESSION['streamfinder_version'] = 0;
+    respond(['user' => ['id' => $userId, 'username' => $username, 'email' => $email]], 201);
 }
 
 if ($action === 'login' && $method === 'POST') {
     $input = body();
     $login = trim((string) ($input['login'] ?? ''));
-    $row = statement("SELECT id,username,email,password_hash FROM wp_streamfinder_users WHERE username=? OR email=? LIMIT 1", [$login, $login])->fetch();
+    $row = statement("SELECT id,username,email,password_hash,session_version FROM wp_streamfinder_users WHERE username=? OR email=? LIMIT 1", [$login, $login])->fetch();
     if (!$row || !password_verify((string) ($input['password'] ?? ''), $row['password_hash'])) respond(['error' => 'Login oder Passwort ist falsch.'], 401);
     session_regenerate_id(true);
     $_SESSION['streamfinder_user_id'] = (int) $row['id'];
+    $_SESSION['streamfinder_version'] = (int)$row['session_version'];
     ensure_default_list((int) $row['id']);
     respond(['user' => ['id' => (int) $row['id'], 'username' => $row['username'], 'email' => $row['email']]]);
 }
 
+if (in_array($action, ['account-email','account-password','account-delete'], true) && $method === 'POST') {
+    require_once __DIR__ . '/account.php';
+    change_account($action, require_user(), body());
+}
+
 if ($action === 'logout' && $method === 'POST') {
-    $_SESSION = [];
-    session_regenerate_id(true);
-    $_SESSION['streamfinder_csrf'] = bin2hex(random_bytes(24));
+    reset_session();
     respond(['ok' => true, 'csrf' => $_SESSION['streamfinder_csrf']]);
 }
 

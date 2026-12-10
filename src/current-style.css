@@ -584,6 +584,25 @@
 .auth-dialog button:enabled { cursor: pointer !important; }
 .auth-dialog input { cursor: text !important; }
 
+
+.settings-trigger { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 10px; border: 1px solid #b5c5e633; border-radius: 10px; background: #19263c99; color: #d7e3f2; font-size: .8125rem; cursor: pointer; }
+.settings-trigger svg { width: 17px; height: 17px; }
+.settings-trigger:focus-visible { outline: 2px solid #b9d8ff; outline-offset: 2px; }
+.settings-dialog form, .settings-menu { display: grid; gap: 12px; margin-top: 16px; }
+.settings-dialog label { display: grid; gap: 5px; font-size: .875rem; }
+.settings-dialog label small { color: #b7c5d8; }
+.settings-dialog input:not([type=checkbox]) { min-width: 0; width: 100%; padding: 10px; border: 1px solid #90c5ff50; border-radius: 9px; background: #10192b; color: #eff5ff; font: inherit; }
+.settings-dialog .settings-confirm { display: flex; align-items: baseline; gap: 8px; }
+.settings-dialog p { margin: 0; color: #c1ccdc; font-size: .875rem; line-height: 1.5; }
+.settings-dialog .settings-identity { display: grid; margin: 14px 0; overflow-wrap: anywhere; }
+.settings-menu button { display: flex; justify-content: space-between; align-items: center; }
+.settings-dialog .settings-danger { color: #ffccd3; border-color: #e58b9b66; background: #492733; }
+.settings-dialog .settings-error { color: #ffb6c4; }
+@media (max-width: 560px) {
+  .settings-trigger { width: 40px; padding: 0; justify-content: center; }
+  .settings-trigger span { display: none; }
+}
+
 .account-actions { display: flex; align-items: center; gap: 8px; }
 .info-trigger { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #9aa8bd; cursor: pointer; }
 .info-trigger svg { width: 17px; height: 17px; }
