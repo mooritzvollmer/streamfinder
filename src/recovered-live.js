@@ -7373,7 +7373,7 @@ function MVButtonLabel({ icon, children }) {
     edit: "m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15l-1 6Z",
     remove: "M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"
   };
-  return S.jsxs("span", { className: "button-label", children: [S.jsx("svg", { className: "nav-icon", viewBox: "0 0 24 24", "aria-hidden": true, children: S.jsx("path", { d: paths[icon] }) }), S.jsx("span", { children })] });
+  return S.jsxs("span", { className: "button-label", children: [S.jsx("svg", { className: "nav-icon", viewBox: "0 0 24 24", "aria-hidden": true, children: S.jsx("path", { d: paths[icon] }) }), children != null && S.jsx("span", { children })] });
 }
 function StreamfinderNotice({ children, error = false, eventKey, delay = 0 }) {
   const ref = P.useRef(null);
@@ -7677,16 +7677,16 @@ function PreviewCard({ item, listCount, onChooseLists, signedIn, saved, watchlis
           S.jsx("span", { children: item.year || "Jahr unbekannt" }),
           S.jsx(MVButtonLabel, { icon: item.type === "tv" ? "tv" : "movie", children: item.type === "tv" ? "Serie" : "Film" })
         ] }),
-        genres.length > 0 && S.jsx("ul", { className: "preview-tags", "aria-label": "Genres", children: genres.map(tag => S.jsx("li", { "data-genre": tag, children: S.jsx("span", { children: tag }) }, tag)) }),
-        S.jsxs("div", { className: "preview-actions", children: [
-          S.jsx("a", { className: "preview-action preview-details", href, onClick: openDetails, "aria-label": "Details zu " + item.title, children: S.jsx(MVButtonLabel, { icon: "details", children: "Details" }) }),
+        genres.length > 0 && S.jsx("ul", { className: "preview-tags", "aria-label": "Genres", children: genres.map(tag => S.jsx("li", { "data-genre": tag, children: S.jsx("span", { children: tag }) }, tag)) })
+      ] }),
+      S.jsxs("div", { className: "preview-actions", children: [
+          S.jsx("a", { className: "preview-action preview-details", href, onClick: openDetails, "aria-label": "Details zu " + item.title, title: "Details zu " + item.title, children: S.jsx(MVButtonLabel, { icon: "details" }) }),
           signedIn && S.jsx(ListTrigger, { onClick: onChooseLists, label: listLabel + " – Listen für " + item.title + " auswählen", children: listLabel }),
           !signedIn && !watchlist && action(saved ? "Gespeichert" : "Zur Watchlist", saved ? S.jsx(zy, { checked: true }) : S.jsx(Ty, {}), () => onAdd(), { disabled: saved }),
           watchlist && S.jsxs("div", { className: "preview-secondary", children: [
-            action(item.watched ? "Angesehen" : "Als gesehen", S.jsx(zy, { checked: item.watched }), onWatched, { "aria-pressed": Boolean(item.watched) }),
-            action("Aus dieser Liste entfernen", S.jsx(Ey, {}), onRemove, { className: "preview-action preview-remove" })
+            action("Gesehen", S.jsx(zy, { checked: item.watched }), onWatched, { "aria-pressed": Boolean(item.watched), title: item.watched ? "Als ungesehen markieren" : "Als gesehen markieren" }),
+            action("Entfernen", S.jsx(Ey, {}), onRemove, { className: "preview-action preview-remove", "aria-label": "Entfernen aus dieser Liste: " + item.title, title: "Aus dieser Liste entfernen" })
           ] })
-        ] })
       ] })
     ] });
 }

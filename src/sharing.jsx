@@ -77,7 +77,7 @@ export function createSharing(React, api, IconLabel, Page, Notice) {
 
     const label = item ? (item.type === "tv" ? "Serie teilen" : "Film teilen") : "Liste teilen";
     return <>
-      <button type="button" className="share-control" aria-disabled={restricted ? true : undefined}
+      <button type="button" className="share-control" aria-label={label} title={label} aria-disabled={restricted ? true : undefined}
         disabled={busy} onClick={prepare}><IconLabel icon="share">{label}</IconLabel></button>
       {share && <dialog ref={dialog} className="list-dialog sharing-dialog" aria-labelledby="share-heading"
         onCancel={() => setShare(null)} onClick={event => { if (event.target === dialog.current) setShare(null); }}>
