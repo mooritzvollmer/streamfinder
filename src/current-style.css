@@ -560,3 +560,14 @@
 .auth-dialog, .auth-dialog * { cursor: auto !important; }
 .auth-dialog button:enabled { cursor: pointer !important; }
 .auth-dialog input { cursor: text !important; }
+
+.account-actions { display: flex; align-items: center; gap: 8px; }
+.info-trigger { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid #90c5ff38; border-radius: 12px; background: #19263c99; color: #c2cde0; cursor: pointer; }
+.info-trigger svg { width: 19px; height: 19px; }
+.info-trigger:hover { color: #f3d9eb; border-color: #efb4d27a; }
+.info-trigger:focus-visible { outline: 2px solid #b9d8ff; outline-offset: 3px; }
+.info-dialog section { margin-top: 16px; }
+.info-dialog h3 { margin: 0; color: #eabbd6; font-size: .9375rem; }
+.info-dialog p, .auth-benefits { color: #c1ccdc; font-size: .875rem; line-height: 1.55; }
+.info-dialog p { margin: 6px 0 0; }
+.auth-benefits { margin: 10px 0 16px; }
