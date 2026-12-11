@@ -457,9 +457,8 @@ if ($action === 'genres' && $method === 'GET') {
     respond(['genres' => array_column($localized, 'genres', 'id'), 'ratings' => array_column($localized, 'rating', 'id')]);
 }
 
-if ($action === 'search') {
-    $query = clean_name($_GET['q'] ?? '', 100);
-    if (mb_strlen($query) < 1) respond(['results' => []]);
+function search_results(string $query): array {
+    if ($query === '') return [];
     $suggestions = search_suggestions($query);
     $results = [];
     foreach ($suggestions as $entry) {
@@ -469,7 +468,21 @@ if ($action === 'search') {
         $results[] = ['id'=>(string)$entry['id'],'type'=>$type,'title'=>(string)$entry['l'],'year'=>(string)($entry['y']??''),'poster'=>poster_url($entry),'overview'=>(string)($entry['s']??'')];
         if (count($results) >= 12) break;
     }
-    respond(['results' => localize_entries($results)]);
+    return localize_entries($results);
+}
+
+if ($action === 'search' || $action === 'search-subscriptions') {
+    session_write_close();
+    $results = search_results(clean_name($_GET['q'] ?? '', 100));
+    if ($action === 'search') respond(['results'=>$results]);
+    require_once __DIR__ . '/search-subscriptions.php';
+    respond(['included'=>search_subscriptions($results)]);
+}
+
+function usable_german_offer(array $offer): bool {
+    return in_array($offer['presentationType'] ?? '', ['SD','HD','_4K'], true)
+        && !empty($offer['package']['clearName'])
+        && preg_match('~^https?://~i', $offer['standardWebURL'] ?? '');
 }
 
 function stream_availability(string $id, string $type, string $title): array {
@@ -498,10 +511,9 @@ GQL;
         $offers = [];
         $logos = [];
         foreach ($node['offers'] as $row) {
-            if (!in_array($row['presentationType'], ['SD','HD','_4K'], true)) continue;
+            if (!usable_german_offer($row)) continue;
             $name = $row['package']['clearName'] ?? '';
             $link = $row['standardWebURL'] ?? '';
-            if ($name === '' || !preg_match('~^https?://~i', $link)) continue;
             $icon = $row['package']['icon'] ?? '';
             if (strpos($icon, '/icon/') === 0) {
                 $logos[$name] = 'https://images.justwatch.com'.str_replace('{format}', 'webp', $icon);

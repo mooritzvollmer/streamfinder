@@ -7508,7 +7508,15 @@ function yy() {
       setNotice(null);
       try {
         const { results: g } = await Il("search", { query: { q: N.trim() }, signal: _.signal });
-        if (!_.signal.aborted) U(g || []);
+        if (_.signal.aborted) return;
+        U(g || []);
+        if (g?.length) {
+          Il("search-subscriptions", { query: { q: N.trim() }, signal: _.signal }).then(({ included }) => {
+            if (_.signal.aborted || !included?.length) return;
+            const matches = new Set(included);
+            U(g.map(item => matches.has(It(item)) ? { ...item, inSubscription: true } : item));
+          }).catch(() => { /* An unknown offer leaves the search card unchanged. */ });
+        }
       } catch (g) {
         if (!_.signal.aborted) setNotice({ text: g.message, error: true, source: "search" });
       } finally {
@@ -7678,7 +7686,11 @@ function PreviewCard({ item, listCount, onChooseLists, signedIn, saved, watchlis
         S.jsx("h3", { children: item.title }),
         S.jsxs("p", { className: "preview-meta", children: [
           S.jsx("span", { children: item.year || "Jahr unbekannt" }),
-          S.jsx(MVButtonLabel, { icon: item.type === "tv" ? "tv" : "movie", children: item.type === "tv" ? "Serie" : "Film" })
+          S.jsx(MVButtonLabel, { icon: item.type === "tv" ? "tv" : "movie", children: item.type === "tv" ? "Serie" : "Film" }),
+          !watchlist && item.inSubscription === true && S.jsxs("span", { className: "subscription-hint", children: [
+            S.jsx("svg", { className: "nav-icon", viewBox: "0 0 24 24", "aria-hidden": true, children: S.jsx("path", { d: "m5 12 4 4L19 6" }) }),
+            "Im Abo enthalten"
+          ] })
         ] }),
         genres.length > 0 && S.jsx("ul", { className: "preview-tags", "aria-label": "Genres", children: genres.map(tag => S.jsx("li", { "data-genre": tag, children: S.jsx("span", { children: tag }) }, tag)) })
       ] }),
