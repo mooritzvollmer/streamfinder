@@ -1,17 +1,23 @@
 <?php
 declare(strict_types=1);
 
-// Return only confirmed subscription matches for the German catalogue.
+// Keep the subscription-only response for clients running an earlier build.
 function search_subscriptions(array $titles): array {
-    $included = [];
+    return array_keys(array_filter(search_offer_kinds($titles), static function ($kinds) {
+        return array_intersect(['FLATRATE','SUBSCRIPTION'], $kinds) !== [];
+    }));
+}
+
+function search_offer_kinds(array $titles): array {
+    $result = [];
     $pending = [];
     foreach ($titles as $item) {
         $key = $item['type'].'-'.$item['id'];
-        $cached = cache_read('sf_subscription_de_v1_'.$key);
+        $cached = cache_read('sf_offer_kinds_de_v1_'.$key);
         if ($cached === null) {
             $pending[$key] = $item;
-        } elseif (!empty($cached['included'])) {
-            $included[] = $key;
+        } else {
+            $result[$key] = $cached;
         }
     }
 
@@ -37,19 +43,23 @@ function search_subscriptions(array $titles): array {
             foreach ($json['data']['t'.$i]['edges'] ?? [] as $edge) {
                 $node = $edge['node'] ?? [];
                 if (($node['content']['externalIds']['imdbId'] ?? null) !== $item['id'] || !is_array($node['offers'] ?? null)) continue;
-                $found = false;
+                $kinds = [];
                 foreach ($node['offers'] as $offer) {
-                    if (in_array($offer['monetizationType'] ?? '', ['FLATRATE','SUBSCRIPTION'], true) && usable_german_offer($offer)) {
-                        $found = true;
-                        break;
+                    $kind = $offer['monetizationType'] ?? null;
+                    if (!$kind || !is_array($offer) || !usable_german_offer($offer)) {
+                        $kinds[] = 'UNKNOWN';
+                    } else {
+                        $kinds[] = $kind;
                     }
                 }
+                // Partial data can confirm a stream, but never a purchase-only result.
+                if (!empty($json['errors'])) $kinds[] = 'UNKNOWN';
                 $key = $item['type'].'-'.$item['id'];
-                if ($found) $included[] = $key;
-                if ($found || empty($json['errors'])) cache_write('sf_subscription_de_v1_'.$key, ['included'=>$found], 900);
+                $result[$key] = array_values(array_unique($kinds));
+                if (empty($json['errors'])) cache_write('sf_offer_kinds_de_v1_'.$key, $result[$key], 900);
                 break;
             }
         }
     }
-    return $included;
+    return $result;
 }

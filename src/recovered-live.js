@@ -6,7 +6,7 @@ import { createAccountHeader } from "./account-header.jsx";
 import { createAuthDialog } from "./auth-dialog.jsx";
 import { AccountIntro } from "./account-intro.jsx";
 import { createSharing, sharedListToken } from "./sharing.jsx";
-import { Availability, DetailFooter, SubscriptionCheck } from "./availability.jsx";
+import { Availability, DetailFooter, SearchOfferHint } from "./availability.jsx";
 import { createListControls, ListCounts } from "./list-dialog.jsx";
 (function() {
   const N = document.createElement("link").relList;
@@ -7511,10 +7511,9 @@ function yy() {
         if (_.signal.aborted) return;
         U(g || []);
         if (g?.length) {
-          Il("search-subscriptions", { query: { q: N.trim() }, signal: _.signal }).then(({ included }) => {
-            if (_.signal.aborted || !included?.length) return;
-            const matches = new Set(included);
-            U(g.map(item => matches.has(It(item)) ? { ...item, inSubscription: true } : item));
+          Il("search-offers", { query: { q: N.trim() }, signal: _.signal }).then(({ offers }) => {
+            if (_.signal.aborted || !offers) return;
+            U(g.map(item => ({ ...item, offerKinds: offers[It(item)] })));
           }).catch(() => { /* An unknown offer leaves the search card unchanged. */ });
         }
       } catch (g) {
@@ -7689,10 +7688,7 @@ function PreviewCard({ item, listCount, onChooseLists, signedIn, saved, watchlis
           S.jsx(MVButtonLabel, { icon: item.type === "tv" ? "tv" : "movie", children: item.type === "tv" ? "Serie" : "Film" })
         ] }),
         genres.length > 0 && S.jsx("ul", { className: "preview-tags", "aria-label": "Genres", children: genres.map(tag => S.jsx("li", { "data-genre": tag, children: S.jsx("span", { children: tag }) }, tag)) }),
-        !watchlist && item.inSubscription === true && S.jsxs("span", { className: "subscription-hint", children: [
-          S.jsx(SubscriptionCheck, {}),
-          "Zum Streamen verfügbar"
-        ] })
+        !watchlist && S.jsx(SearchOfferHint, { kinds: item.offerKinds })
       ] }),
       S.jsxs("div", { className: "preview-actions", children: [
           S.jsx("a", { className: "preview-action preview-details", href, onClick: openDetails, "aria-label": "Details zu " + item.title, title: "Details zu " + item.title, children: S.jsx(MVButtonLabel, { icon: "details" }) }),

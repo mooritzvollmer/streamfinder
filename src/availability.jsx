@@ -11,7 +11,26 @@ function isSubscription(kind) {
   return kind === "FLATRATE" || kind === "SUBSCRIPTION";
 }
 
-export function SubscriptionCheck() {
+export function SearchOfferHint({ kinds }) {
+  if (!kinds?.length) return null;
+  let label;
+  let paid = false;
+  if (kinds.includes("FREE")) label = "Kostenlos verfügbar";
+  else if (kinds.includes("ADS")) label = "Kostenlos mit Werbung";
+  else if (kinds.some(isSubscription)) label = "Ohne Aufpreis im Abo";
+  else {
+    if (!kinds.every(kind => ["BUY", "RENT", "CINEMA"].includes(kind))) return null;
+    const buy = kinds.includes("BUY"), rent = kinds.includes("RENT");
+    if (!buy && !rent) return null;
+    label = buy && rent ? "Nur Kauf oder Leihe" : buy ? "Nur zum Kauf" : "Nur zur Leihe";
+    paid = true;
+  }
+  return <span className={paid ? "subscription-hint paid-offer" : "subscription-hint"}>
+    <SubscriptionCheck/>{label}
+  </span>;
+}
+
+function SubscriptionCheck() {
   return <svg className="offer-check" viewBox="0 0 16 16" aria-hidden="true">
     <circle cx="8" cy="8" r="7" fill="currentColor" fillOpacity=".12" stroke="currentColor" strokeOpacity=".65"/>
     <path d="m4.5 8 2.3 2.3 4.7-4.8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>

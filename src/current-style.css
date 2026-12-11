@@ -280,7 +280,8 @@
   color: #dec8e7;
   font-weight: 500;
 }
-.subscription-hint { margin: 16px 0 8px; display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 8px; background: #81cfa514; color: #b1dec3; font-size: .6875rem; line-height: 1.4; white-space: nowrap; }
+.subscription-hint { margin: 16px 0 8px; display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 8px; background: #81cfa514; color: #b1dec3; font-size: .6875rem; line-height: 1.4; max-width: 100%; }
+.subscription-hint.paid-offer { background: #d3b88a14; color: #decbaa; }
 .preview-meta .nav-icon { width: 14px; height: 14px; }
 .preview-tags, .preview-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .preview-tags { list-style: none; padding: 0; margin: 9px 0 0; }

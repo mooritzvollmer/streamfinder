@@ -471,11 +471,12 @@ function search_results(string $query): array {
     return localize_entries($results);
 }
 
-if ($action === 'search' || $action === 'search-subscriptions') {
+if (in_array($action, ['search','search-offers','search-subscriptions'], true)) {
     session_write_close();
     $results = search_results(clean_name($_GET['q'] ?? '', 100));
     if ($action === 'search') respond(['results'=>$results]);
     require_once __DIR__ . '/search-subscriptions.php';
+    if ($action === 'search-offers') respond(['offers'=>(object)search_offer_kinds($results)]);
     respond(['included'=>search_subscriptions($results)]);
 }
 
