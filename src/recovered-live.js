@@ -6,7 +6,7 @@ import { createAccountHeader } from "./account-header.jsx";
 import { createAuthDialog } from "./auth-dialog.jsx";
 import { AccountIntro } from "./account-intro.jsx";
 import { createSharing, sharedListToken } from "./sharing.jsx";
-import { Availability, DetailFooter } from "./availability.jsx";
+import { Availability, DetailFooter, SubscriptionCheck } from "./availability.jsx";
 import { createListControls, ListCounts } from "./list-dialog.jsx";
 (function() {
   const N = document.createElement("link").relList;
@@ -7690,8 +7690,8 @@ function PreviewCard({ item, listCount, onChooseLists, signedIn, saved, watchlis
         ] }),
         genres.length > 0 && S.jsx("ul", { className: "preview-tags", "aria-label": "Genres", children: genres.map(tag => S.jsx("li", { "data-genre": tag, children: S.jsx("span", { children: tag }) }, tag)) }),
         !watchlist && item.inSubscription === true && S.jsxs("span", { className: "subscription-hint", children: [
-          S.jsx("svg", { className: "nav-icon", viewBox: "0 0 24 24", "aria-hidden": true, children: S.jsx("path", { d: "m5 12 4 4L19 6" }) }),
-          "Im Abo enthalten"
+          S.jsx(SubscriptionCheck, {}),
+          "Im Abo verfügbar"
         ] })
       ] }),
       S.jsxs("div", { className: "preview-actions", children: [
