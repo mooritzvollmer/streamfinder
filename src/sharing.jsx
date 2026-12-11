@@ -1,3 +1,4 @@
+import { detailHistoryState, LoadingCards } from "./loading.jsx";
 import { ListCounts } from "./list-dialog.jsx";
 
 const urlLetters = { ä: "ae", ö: "oe", ü: "ue", ß: "ss" };
@@ -20,7 +21,7 @@ export function sharedListToken(location) {
   return Array.from(bytes, byte => byte.charCodeAt(0).toString(16).padStart(2, "0")).join("");
 }
 
-export function createSharing(React, api, IconLabel, Page, Notice) {
+export function createSharing(React, api, IconLabel, Page) {
   const { useEffect, useRef, useState } = React;
 
   function ShareControl({ item, list, restricted, notify }) {
@@ -107,10 +108,10 @@ export function createSharing(React, api, IconLabel, Page, Notice) {
       }).catch(e => { if (!controller.signal.aborted) setError(e.message); });
       return () => controller.abort();
     }, [token]);
-    function open(event) {
+    function open(event, item) {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
       event.preventDefault();
-      history.pushState({ detail: true }, "", event.currentTarget.href);
+      history.pushState(detailHistoryState(item), "", event.currentTarget.href);
       dispatchEvent(new PopStateEvent("popstate"));
       window.scrollTo(0, 0);
     }
@@ -118,9 +119,9 @@ export function createSharing(React, api, IconLabel, Page, Notice) {
       <a className="shared-home" href="/">Zum Streamfinder</a>
       <div className="shared-list-caption"><p className="eyebrow">Geteilte Watchlist</p>{data && <ListCounts items={data.items}/>}</div>
       <h1>{data?.name || "Geteilte Liste"}</h1>
-      {error ? <p role="alert">{error}</p> : !data ? <Notice delay={400}>Liste wird geladen …</Notice> :
+      {error ? <p role="alert">{error}</p> : !data ? <LoadingCards label="Liste wird geladen …"/> :
         data.items.length ? <ul>{data.items.map(item =>
-          <li key={item.type + "-" + item.id}><a href={"/title?" + new URLSearchParams({ type: item.type, id: item.id })} onClick={open}>
+          <li key={item.type + "-" + item.id}><a href={"/title?" + new URLSearchParams({ type: item.type, id: item.id })} onClick={event => open(event, item)}>
             {item.poster && <img src={item.poster} alt="" loading="lazy"/>}
             <span><strong>{item.title}</strong><small>{[item.type === "tv" ? "Serie" : "Film", item.year].filter(Boolean).join(" · ")}</small></span>
           </a></li>)}</ul> : <p>Diese Liste ist noch leer.</p>}

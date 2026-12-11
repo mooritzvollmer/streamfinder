@@ -555,6 +555,7 @@ GQL;
 }
 
 if ($action === 'title') {
+    session_write_close(); // Remote providers can be slow; other tabs and navigation must stay responsive.
     $id = clean_name($_GET['id'] ?? '', 32); $type = ($_GET['type'] ?? '') === 'tv' ? 'tv' : 'movie';
     if (!preg_match('/^tt\d+$/', $id)) respond(['error' => 'Ungültiger Titel.'], 422);
     $stremio_type = $type === 'tv' ? 'series' : 'movie';

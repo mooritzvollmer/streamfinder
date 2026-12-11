@@ -257,6 +257,25 @@
 .stream-source a:hover { color: #ffe2f2; }
 @media (max-width: 700px) { .stream-services { grid-template-columns: minmax(0, 1fr); } }
 .stream-source a:focus-visible { outline: 2px solid #b9d8ff; outline-offset: 3px; border-radius: 3px; }
+
+.pending-detail .back { margin: 12px; }
+.pending-title { display: grid; grid-template-columns: clamp(72px, 22%, 180px) minmax(0, 1fr); align-items: center; gap: clamp(14px, 3vw, 32px); padding: 8px clamp(14px, 3vw, 32px) 28px; min-height: 200px; }
+.pending-poster { display: block; position: relative; overflow: hidden; aspect-ratio: 2/3; border-radius: 12px; background: #19253b; }
+.pending-poster img { width: 100%; height: 100%; object-fit: cover; }
+.pending-copy h1 { margin: 0 0 6px; color: #f0ebf4; font-size: clamp(1.35rem, 3vw, 2.4rem); line-height: 1.15; overflow-wrap: anywhere; }
+.pending-copy > span, .pending-copy p, .pending-cards > p { color: #b7c5d8; font-size: .875rem; }
+.pending-copy p { margin: 12px 0; }
+.pending-cards > p { margin: 0 0 8px; }
+.pending-card { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 14px; padding: 12px; margin-bottom: 8px; border: 1px solid #90a1b929; border-radius: 12px; }
+.pending-card .pending-poster { border-radius: 6px; }
+.loading-lines { display: grid; gap: 9px; }
+.loading-lines i { display: block; height: 8px; width: min(85%, 22rem); border-radius: 4px; background: #2a3851; }
+.loading-lines i:last-child { width: min(55%, 14rem); }
+@media (prefers-reduced-motion: no-preference) {
+  .loading-lines { animation: streamfinder-loading 1.8s ease-in-out infinite alternate; }
+  @keyframes streamfinder-loading { from { opacity: .6; } to { opacity: 1; } }
+}
+
 .preview-poster img { display: block; }
 .preview-copy {
   display: flex;

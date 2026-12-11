@@ -19,7 +19,19 @@
     <script type="application/ld+json">
       {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://streamfinder.moritzvollmer.de/#website","url":"https://streamfinder.moritzvollmer.de/","name":"Streamfinder","alternateName":"streamfinder.moritzvollmer.de","inLanguage":"de","publisher":{"@id":"https://moritzvollmer.de/#person"}},{"@type":"WebApplication","@id":"https://streamfinder.moritzvollmer.de/#app","url":"https://streamfinder.moritzvollmer.de/","name":"Streamfinder","applicationCategory":"EntertainmentApplication","operatingSystem":"Web Browser","isAccessibleForFree":true,"inLanguage":"de","author":{"@id":"https://moritzvollmer.de/#person"},"isPartOf":{"@id":"https://streamfinder.moritzvollmer.de/#website"}},{"@type":"Person","@id":"https://moritzvollmer.de/#person","name":"Moritz Vollmer","url":"https://moritzvollmer.de/"}]}
     </script>
+    <style>
+      html { background: #020618; }
+      .boot-screen { box-sizing: border-box; max-width: 72rem; margin: auto; padding: 3rem 1.25rem; color: #e2e8f0; font: 1rem/1.5 system-ui, sans-serif; }
+      .boot-screen h1 { margin: 0; font-size: 1.4rem; }
+      .boot-screen p { margin: .5rem 0; color: #b7c5d8; }
+    </style>
     <script type="module" src="/src/recovered-live.js"></script>
   </head>
-  <body><div id="root"><main><h1>Streamfinder</h1><p>Finde heraus, wo Filme und Serien aktuell gestreamt, geliehen oder gekauft werden können.</p><p>Ein Projekt von <a href="https://moritzvollmer.de/" rel="author">Moritz Vollmer</a>.</p></main></div></body>
+  <body>
+    <div id="root">
+      <main class="boot-screen"><h1>Streamfinder</h1><p role="status">Streamfinder wird geladen …</p>
+        <noscript><p>Aktiviere JavaScript, um nach Filmen und Serien zu suchen.</p></noscript>
+      </main>
+    </div>
+  </body>
 </html>
