@@ -7686,13 +7686,13 @@ function PreviewCard({ item, listCount, onChooseLists, signedIn, saved, watchlis
         S.jsx("h3", { children: item.title }),
         S.jsxs("p", { className: "preview-meta", children: [
           S.jsx("span", { children: item.year || "Jahr unbekannt" }),
-          S.jsx(MVButtonLabel, { icon: item.type === "tv" ? "tv" : "movie", children: item.type === "tv" ? "Serie" : "Film" }),
-          !watchlist && item.inSubscription === true && S.jsxs("span", { className: "subscription-hint", children: [
-            S.jsx("svg", { className: "nav-icon", viewBox: "0 0 24 24", "aria-hidden": true, children: S.jsx("path", { d: "m5 12 4 4L19 6" }) }),
-            "Im Abo enthalten"
-          ] })
+          S.jsx(MVButtonLabel, { icon: item.type === "tv" ? "tv" : "movie", children: item.type === "tv" ? "Serie" : "Film" })
         ] }),
-        genres.length > 0 && S.jsx("ul", { className: "preview-tags", "aria-label": "Genres", children: genres.map(tag => S.jsx("li", { "data-genre": tag, children: S.jsx("span", { children: tag }) }, tag)) })
+        genres.length > 0 && S.jsx("ul", { className: "preview-tags", "aria-label": "Genres", children: genres.map(tag => S.jsx("li", { "data-genre": tag, children: S.jsx("span", { children: tag }) }, tag)) }),
+        !watchlist && item.inSubscription === true && S.jsxs("span", { className: "subscription-hint", children: [
+          S.jsx("svg", { className: "nav-icon", viewBox: "0 0 24 24", "aria-hidden": true, children: S.jsx("path", { d: "m5 12 4 4L19 6" }) }),
+          "Im Abo enthalten"
+        ] })
       ] }),
       S.jsxs("div", { className: "preview-actions", children: [
           S.jsx("a", { className: "preview-action preview-details", href, onClick: openDetails, "aria-label": "Details zu " + item.title, title: "Details zu " + item.title, children: S.jsx(MVButtonLabel, { icon: "details" }) }),
