@@ -7691,7 +7691,7 @@ function PreviewCard({ item, listCount, onChooseLists, signedIn, saved, watchlis
         genres.length > 0 && S.jsx("ul", { className: "preview-tags", "aria-label": "Genres", children: genres.map(tag => S.jsx("li", { "data-genre": tag, children: S.jsx("span", { children: tag }) }, tag)) }),
         !watchlist && item.inSubscription === true && S.jsxs("span", { className: "subscription-hint", children: [
           S.jsx(SubscriptionCheck, {}),
-          "Im Abo verfügbar"
+          "Zum Streamen verfügbar"
         ] })
       ] }),
       S.jsxs("div", { className: "preview-actions", children: [
